@@ -1,28 +1,141 @@
 ---
 import { getLangFromUrl, useTranslations } from "@/i18n/utils";
+import FranceMap from "@/components/FranceMap.astro";
 import {
 	elections,
 	geoLevels,
 	getElection,
 	getGeoLevel,
 	getElectionResults,
+	getElectionMapData,
 	type ElectionResultsData,
+	type ElectionMapData,
+	type CandidateScore,
 } from "@/lib/elections";
 
 const lang = getLangFromUrl(Astro.url);
-const t = useTranslations(lang) as (key: string) => string;
+const t = useTranslations(lang) as (key: string) => string | undefined;
 
 const params = Astro.url.searchParams;
-const electionSlug = params.get("election") ?? "";
+const election = getElection(params.get("election")) ?? elections[0];
 const levelSlug = params.get("niveau") ?? "";
 const location = params.get("lieu")?.trim() ?? "";
-
-const election = getElection(electionSlug);
 const level = getGeoLevel(levelSlug) ?? geoLevels[0];
+
+/** Official nuance codes are cryptic — translate when we know them. */
+const nuanceLabel = (code: string | null | undefined): string | null => {
+	if (!code) return null;
+	return t(`nuance.${code}`) ?? code;
+};
+/** Best human label for a candidate/list/nuance score. */
+const displayName = (c: CandidateScore): string => {
+	if (c.nuance && c.name === c.nuance) return nuanceLabel(c.nuance) ?? c.name;
+	return c.name;
+};
+const shortDisplayName = (c: CandidateScore): string => {
+	if (c.nuance && (c.name === c.nuance || c.shortName === c.nuance)) return nuanceLabel(c.nuance) ?? c.name;
+	return c.shortName ?? c.name;
+};
+
+// --- Nationwide map -----------------------------------------------------------
+
+let mapData: ElectionMapData | null = null;
+let mapError = false;
+try {
+	mapData = await getElectionMapData(election);
+	if (!mapData) mapError = true;
+} catch {
+	mapError = true;
+}
+
+// Winner per département → legend entries (palette slots in fixed order,
+// assigned by number of départements won) → fills for the map.
+const MAX_LEGEND = 7;
+const fills: Record<string, string> = {};
+const tooltips: Record<string, string> = {};
+type LegendEntry = { key: string; label: string; count: number; slot: number | "other" };
+let legend: LegendEntry[] = [];
+type PanelZone = {
+	label: string;
+	turnout: (number | null)[];
+	pctVotants: number | null;
+	pctAbstentions: number | null;
+	candidates: { name: string; nuance: string | null; votes: number | null; pct: number | null; elected: boolean; seats: number | null }[];
+};
+const panelZones: Record<string, PanelZone> = {};
+
+if (mapData) {
+	const counts = new Map<string, { label: string; count: number }>();
+	for (const zone of mapData.zones) {
+		const winner = zone.candidates[0];
+		if (!zone.code || !winner) continue;
+		const key = winner.shortName ?? winner.name;
+		const entry = counts.get(key) ?? { label: shortDisplayName(winner), count: 0 };
+		entry.count++;
+		counts.set(key, entry);
+	}
+	const ranked = [...counts.entries()].sort((a, b) => b[1].count - a[1].count);
+	const slotOf = new Map<string, number | "other">();
+	legend = ranked.map(([key, { label, count }], index) => {
+		const slot = index < MAX_LEGEND ? index + 1 : ("other" as const);
+		slotOf.set(key, slot);
+		return { key, label, count, slot };
+	});
+
+	const numberFormatMap = new Intl.NumberFormat(lang === "fr" ? "fr-FR" : "en-GB");
+	for (const zone of mapData.zones) {
+		const winner = zone.candidates[0];
+		if (!zone.code || !winner) continue;
+		const slot = slotOf.get(winner.shortName ?? winner.name);
+		fills[zone.code] = slot === "other" ? "var(--viz-other)" : `var(--viz-${slot})`;
+		tooltips[zone.code] =
+			`${shortDisplayName(winner)}` +
+			(winner.pctExpressed !== null ? ` — ${numberFormatMap.format(winner.pctExpressed)} %` : "");
+		panelZones[zone.code] = {
+			label: zone.label,
+			turnout: [
+				zone.turnout.inscrits,
+				zone.turnout.votants,
+				zone.turnout.abstentions,
+				zone.turnout.blancs,
+				zone.turnout.nuls,
+				zone.turnout.exprimes,
+			],
+			pctVotants: zone.turnout.pctVotants,
+			pctAbstentions: zone.turnout.pctAbstentions,
+			candidates: zone.candidates.slice(0, 8).map((c) => ({
+				name: displayName(c),
+				nuance: c.nuance !== c.name ? c.nuance : null,
+				votes: c.votes,
+				pct: c.pctExpressed,
+				elected: c.elected,
+				seats: c.seats,
+			})),
+		};
+	}
+}
+
+const panelI18n = {
+	turnout: t("elections.map.panel.turnout"),
+	stats: [
+		t("elections.turnout.inscrits"),
+		t("elections.turnout.votants"),
+		t("elections.turnout.abstentions"),
+		t("elections.turnout.blancs"),
+		t("elections.turnout.nuls"),
+		t("elections.turnout.exprimes"),
+	],
+	votes: t("elections.candidates.votes"),
+	elected: t("elections.candidates.elected"),
+	seats: t("elections.candidates.seats"),
+	locale: lang === "fr" ? "fr-FR" : "en-GB",
+};
+
+// --- Place search -------------------------------------------------------------
 
 let result: ElectionResultsData | null = null;
 let apiError = false;
-if (election && location) {
+if (location) {
 	try {
 		result = await getElectionResults({ election, level: level.slug, location });
 		if (!result) apiError = true;
@@ -38,22 +151,78 @@ const formatPct = (value: number | null) => (value === null ? "" : `${numberForm
 const turnoutStats = ["inscrits", "votants", "abstentions", "blancs", "nuls", "exprimes"] as const;
 ---
 
-<section class="container mx-auto px-6 py-12 max-w-5xl">
+<section class="container mx-auto px-6 py-12 max-w-6xl">
 	<h1 class="text-3xl sm:text-4xl font-bold mb-3">{t("elections.title")}</h1>
 	<p class="text-lg opacity-80 mb-8 max-w-3xl">{t("elections.intro")}</p>
 
-	<form method="get" action={Astro.url.pathname} class="card bg-base-200 border border-base-300 mb-10">
-		<div class="card-body p-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-			<label class="form-control">
-				<span class="label-text mb-1">{t("elections.form.election")}</span>
-				<select name="election" class="select select-bordered w-full">
+	<form method="get" action={Astro.url.pathname} class="mb-8" id="election-picker-form">
+		<label class="form-control max-w-md">
+			<span class="label-text mb-1">{t("elections.form.election")}</span>
+			<div class="join w-full">
+				<select name="election" class="select select-bordered join-item flex-1">
 					{elections.map((e) => (
-						<option value={e.slug} selected={e.slug === electionSlug}>
+						<option value={e.slug} selected={e.slug === election.slug}>
 							{t(`elections.name.${e.slug}`)}
 						</option>
 					))}
 				</select>
-			</label>
+				<button type="submit" class="btn btn-primary join-item">{t("elections.form.submit")}</button>
+			</div>
+		</label>
+	</form>
+
+	<div class="viz-scope card bg-base-100 border border-base-300 mb-12">
+		<div class="card-body p-5 sm:p-6">
+			<h2 class="card-title text-lg mb-1">{t("elections.map.title")}</h2>
+			<p class="text-sm opacity-70 mb-4 max-w-3xl">{t("elections.map.intro")}</p>
+
+			{mapError ? (
+				<div role="alert" class="alert alert-warning">
+					<span>{t("elections.map.unavailable")}</span>
+				</div>
+			) : (
+				<>
+					<div class="grid gap-6 lg:grid-cols-[3fr_2fr]">
+						<FranceMap mode="choropleth" fills={fills} tooltips={tooltips} />
+						<aside
+							id="map-panel"
+							class="lg:border-l lg:border-base-300 lg:pl-6"
+							data-zones={JSON.stringify(panelZones)}
+							data-i18n={JSON.stringify(panelI18n)}
+						>
+							<p class="text-sm opacity-60 map-panel-hint">{t("elections.map.panel.hint")}</p>
+							<div class="map-panel-content hidden"></div>
+						</aside>
+					</div>
+
+					<ul class="flex flex-wrap gap-x-4 gap-y-1.5 mt-5" aria-label={t("elections.map.winner")}>
+						{legend.map((entry) => (
+							<li class="flex items-center gap-1.5 text-sm">
+								<span
+									class="inline-block w-3.5 h-3.5 rounded-sm border border-base-content/20"
+									style={`background:${entry.slot === "other" ? "var(--viz-other)" : `var(--viz-${entry.slot})`}`}
+								/>
+								<span>{entry.label}</span>
+								<span class="opacity-50 text-xs">({entry.count} {t("elections.map.legend.zones")})</span>
+							</li>
+						))}
+					</ul>
+
+					{mapData && (
+						<p class="text-xs opacity-60 mt-3">
+							{t("elections.results.source")} « {mapData.resourceTitle} » —
+							<a class="link" href={mapData.datasetPage} target="_blank" rel="noopener noreferrer">data.gouv.fr</a>
+						</p>
+					)}
+				</>
+			)}
+		</div>
+	</div>
+
+	<h2 class="text-2xl font-bold mb-4">{t("elections.search.title")}</h2>
+	<form method="get" action={Astro.url.pathname} class="card bg-base-200 border border-base-300 mb-10">
+		<input type="hidden" name="election" value={election.slug} />
+		<div class="card-body p-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			<label class="form-control">
 				<span class="label-text mb-1">{t("elections.form.level")}</span>
 				<select name="niveau" class="select select-bordered w-full">
@@ -93,13 +262,13 @@ const turnoutStats = ["inscrits", "votants", "abstentions", "blancs", "nuls", "e
 				<div role="alert" class="alert alert-info mb-6">
 					<span>
 						{t("elections.notice.fallback")}
-						{" "}<strong>{t(`elections.level.${result.usedLevel}`).toLocaleLowerCase(lang)}</strong>.
+						{" "}<strong>{(t(`elections.level.${result.usedLevel}`) ?? "").toLocaleLowerCase(lang)}</strong>.
 					</span>
 				</div>
 			)}
 
 			<div class="flex items-baseline justify-between gap-4 mb-4">
-				<h2 class="text-xl font-semibold">{t(`elections.name.${result.electionSlug}`)}</h2>
+				<h3 class="text-xl font-semibold">{t(`elections.name.${result.electionSlug}`)}</h3>
 				{typeof result.total === "number" && (
 					<span class="text-sm opacity-70 whitespace-nowrap">{result.total} {t("elections.results.count")}</span>
 				)}
@@ -119,14 +288,13 @@ const turnoutStats = ["inscrits", "votants", "abstentions", "blancs", "nuls", "e
 						<article class="card bg-base-100 border border-base-300">
 							<div class="card-body p-6">
 								<header class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
-									<h3 class="card-title text-lg">{place.label}</h3>
+									<h4 class="card-title text-lg">{place.label}</h4>
 									{place.department && place.department !== place.label && (
 										<span class="badge badge-ghost">{place.department}</span>
 									)}
 									<span class="badge badge-outline">{t(`elections.level.${result.usedLevel}`)}</span>
 								</header>
 
-								<h4 class="sr-only">{t("elections.turnout.title")}</h4>
 								<dl class="grid grid-cols-3 sm:grid-cols-6 gap-x-4 gap-y-2 mb-6 text-sm">
 									{turnoutStats.map((stat) => (
 										<div>
@@ -144,13 +312,14 @@ const turnoutStats = ["inscrits", "votants", "abstentions", "blancs", "nuls", "e
 									))}
 								</dl>
 
-								<h4 class="sr-only">{t("elections.candidates.title")}</h4>
 								<ol class="space-y-3">
 									{place.candidates.map((candidate) => (
 										<li>
 											<div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm mb-1">
-												<span class="font-medium">{candidate.name}</span>
-												{candidate.nuance && <span class="badge badge-sm badge-ghost">{candidate.nuance}</span>}
+												<span class="font-medium">{displayName(candidate)}</span>
+												{candidate.nuance && candidate.nuance !== candidate.name && (
+													<span class="badge badge-sm badge-ghost">{candidate.nuance}</span>
+												)}
 												{candidate.elected && (
 													<span class="badge badge-sm badge-success">{t("elections.candidates.elected")}</span>
 												)}
@@ -185,3 +354,87 @@ const turnoutStats = ["inscrits", "votants", "abstentions", "blancs", "nuls", "e
 		</>
 	)}
 </section>
+
+<style>
+	/* Validated categorical palette (dataviz reference instance), stepped per theme. */
+	.viz-scope {
+		--viz-1: #2a78d6;
+		--viz-2: #eb6834;
+		--viz-3: #1baf7a;
+		--viz-4: #eda100;
+		--viz-5: #e87ba4;
+		--viz-6: #008300;
+		--viz-7: #4a3aa7;
+		--viz-other: var(--color-base-300);
+	}
+	:global([data-theme="dark"]) .viz-scope {
+		--viz-1: #3987e5;
+		--viz-2: #d95926;
+		--viz-3: #199e70;
+		--viz-4: #c98500;
+		--viz-5: #d55181;
+		--viz-6: #008300;
+		--viz-7: #9085e9;
+	}
+</style>
+
+<script>
+	// Auto-apply the election picker when JS is available.
+	document
+		.querySelector<HTMLSelectElement>("#election-picker-form select")
+		?.addEventListener("change", (e) => (e.target as HTMLSelectElement).form?.submit());
+
+	// Département detail panel, fed by the map's selection events.
+	const panel = document.getElementById("map-panel");
+	if (panel) {
+		const zones = JSON.parse(panel.dataset.zones ?? "{}");
+		const i18n = JSON.parse(panel.dataset.i18n ?? "{}");
+		const hint = panel.querySelector<HTMLElement>(".map-panel-hint")!;
+		const content = panel.querySelector<HTMLElement>(".map-panel-content")!;
+		const fmt = new Intl.NumberFormat(i18n.locale);
+		const count = (v: number | null) => (v === null || v === undefined ? "—" : fmt.format(v));
+		const pct = (v: number | null) => (v === null || v === undefined ? "" : `${fmt.format(v)} %`);
+		const esc = (v: unknown) =>
+			String(v ?? "").replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+
+		document.addEventListener("map:select", (event) => {
+			const { code } = (event as CustomEvent<{ code: string }>).detail;
+			const zone = zones[code];
+			if (!zone) return;
+			hint.classList.add("hidden");
+			content.classList.remove("hidden");
+
+			const stats = zone.turnout
+				.map((value: number | null, index: number) => {
+					let extra = "";
+					if (index === 1 && zone.pctVotants != null) extra = ` <span class="opacity-60 font-normal">(${pct(zone.pctVotants)})</span>`;
+					if (index === 2 && zone.pctAbstentions != null) extra = ` <span class="opacity-60 font-normal">(${pct(zone.pctAbstentions)})</span>`;
+					return `<div><dt class="opacity-60">${i18n.stats[index]}</dt><dd class="font-semibold tabular-nums">${count(value)}${extra}</dd></div>`;
+				})
+				.join("");
+
+			const rows = zone.candidates
+				.map((c: any) => {
+					const badges = [
+						c.nuance ? `<span class="badge badge-sm badge-ghost">${esc(c.nuance)}</span>` : "",
+						c.elected ? `<span class="badge badge-sm badge-success">${esc(i18n.elected)}</span>` : "",
+						c.seats > 0 ? `<span class="badge badge-sm badge-info">${count(c.seats)} ${esc(i18n.seats)}</span>` : "",
+					].join("");
+					return `<li>
+						<div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm mb-1">
+							<span class="font-medium">${esc(c.name)}</span>${badges}
+							<span class="ml-auto tabular-nums whitespace-nowrap">${count(c.votes)} ${i18n.votes}${c.pct != null ? ` <strong>— ${pct(c.pct)}</strong>` : ""}</span>
+						</div>
+						<progress class="progress progress-primary w-full h-1.5" value="${c.pct ?? 0}" max="100"></progress>
+					</li>`;
+				})
+				.join("");
+
+			content.innerHTML = `
+				<h3 class="text-lg font-semibold mb-3">${esc(zone.label)}</h3>
+				<h4 class="text-sm opacity-60 mb-2">${esc(i18n.turnout)}</h4>
+				<dl class="grid grid-cols-3 gap-x-4 gap-y-2 mb-5 text-sm">${stats}</dl>
+				<ol class="space-y-3">${rows}</ol>`;
+		});
+	}
+</script>

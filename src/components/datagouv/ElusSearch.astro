@@ -1,6 +1,8 @@
 ---
 import { getLangFromUrl, useTranslations } from "@/i18n/utils";
 import { mandateTypes, getMandateType, searchElus, type ElusSearchResult } from "@/lib/rne";
+import FranceMap from "@/components/FranceMap.astro";
+import geo from "@/data/france-map.json";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang) as (key: string) => string;
@@ -9,18 +11,29 @@ const params = Astro.url.searchParams;
 const typeSlug = params.get("type") ?? "";
 const name = params.get("nom")?.trim() ?? "";
 const commune = params.get("commune")?.trim() ?? "";
+const departement = params.get("departement")?.trim() ?? "";
 const pageParam = Number(params.get("page") ?? "1");
 const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
 
-const type = getMandateType(typeSlug);
-const hasQuery = Boolean(type && (name || commune));
+const departementName =
+	(geo.departments as Array<{ code: string; name: string }>).find((d) => d.code === departement)?.name ?? null;
+
+const type = getMandateType(typeSlug) ?? (departement ? mandateTypes[0] : null);
+const hasQuery = Boolean(type && (name || commune || departementName));
 
 const PAGE_SIZE = 20;
 let result: ElusSearchResult | null = null;
 let apiError = false;
 if (type && hasQuery) {
 	try {
-		result = await searchElus({ type, name, commune, page, pageSize: PAGE_SIZE });
+		result = await searchElus({
+			type,
+			name,
+			commune,
+			departementCode: departementName ? departement : undefined,
+			page,
+			pageSize: PAGE_SIZE,
+		});
 		if (!result) apiError = true;
 	} catch {
 		apiError = true;
@@ -28,14 +41,20 @@ if (type && hasQuery) {
 }
 
 const totalPages = result?.total ? Math.max(1, Math.ceil(result.total / PAGE_SIZE)) : 1;
-const pageUrl = (p: number) => {
+const searchParamsFor = (extra: Record<string, string | null>) => {
 	const search = new URLSearchParams();
-	search.set("type", typeSlug);
+	if (typeSlug || type) search.set("type", typeSlug || type!.slug);
 	if (name) search.set("nom", name);
 	if (commune) search.set("commune", commune);
-	search.set("page", String(p));
-	return `${Astro.url.pathname}?${search}`;
+	if (departement) search.set("departement", departement);
+	for (const [key, value] of Object.entries(extra)) {
+		if (value === null) search.delete(key);
+		else search.set(key, value);
+	}
+	return search;
 };
+const pageUrl = (p: number) => `${Astro.url.pathname}?${searchParamsFor({ page: String(p) })}`;
+const clearDepartementUrl = `${Astro.url.pathname}?${searchParamsFor({ departement: null, page: null })}`;
 
 const cell = (value: unknown) => (value === null || value === undefined ? "" : String(value));
 ---
@@ -44,7 +63,26 @@ const cell = (value: unknown) => (value === null || value === undefined ? "" : S
 	<h1 class="text-3xl sm:text-4xl font-bold mb-3">{t("elus.title")}</h1>
 	<p class="text-lg opacity-80 mb-8 max-w-3xl">{t("elus.intro")}</p>
 
+	<div class="card bg-base-100 border border-base-300 mb-8">
+		<div class="card-body p-5 sm:p-6">
+			<h2 class="card-title text-lg mb-1">{t("elus.map.title")}</h2>
+			<p class="text-sm opacity-70 mb-4">{t("elus.map.intro")}</p>
+			<FranceMap mode="filter" param="departement" selected={departementName ? departement : null} />
+		</div>
+	</div>
+
+	{departementName && (
+		<div class="flex items-center gap-2 mb-4">
+			<span class="badge badge-primary badge-lg gap-1">
+				{departementName}
+				<a href={clearDepartementUrl} aria-label={t("elus.filter.clear")} class="ml-1">✕</a>
+			</span>
+			<span class="text-sm opacity-70">{t("elus.filter.active")}</span>
+		</div>
+	)}
+
 	<form method="get" action={Astro.url.pathname} class="card bg-base-200 border border-base-300 mb-10">
+		{departement && <input type="hidden" name="departement" value={departement} />}
 		<div class="card-body p-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 			<label class="form-control">
 				<span class="label-text mb-1">{t("elus.form.type")}</span>

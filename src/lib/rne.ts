@@ -72,6 +72,8 @@ export type RneColumns = {
   name?: string;
   firstName?: string;
   commune?: string;
+  /** "Code du département" — used by the map filter. */
+  deptCode?: string;
   /** Columns worth displaying in the results table, in a sensible order. */
   display: string[];
 };
@@ -100,6 +102,7 @@ export function detectRneColumns(columns: string[]): RneColumns {
   const firstName = find(/pr[ée]nom/i);
   const name = find(/nom/i, /pr[ée]nom/i);
   const commune = find(/libell[ée].*commune/i) ?? find(/commune/i, /code/i);
+  const deptCode = find(/^code.*d[ée]partement/i);
 
   const display: string[] = [];
   for (const pattern of DISPLAY_PATTERNS) {
@@ -109,7 +112,7 @@ export function detectRneColumns(columns: string[]): RneColumns {
   }
   if (display.length === 0) display.push(...columns.slice(0, MAX_DISPLAY_COLUMNS));
 
-  return { name, firstName, commune, display };
+  return { name, firstName, commune, deptCode, display };
 }
 
 /** RNE stores last names in uppercase. */
@@ -134,13 +137,16 @@ export type ElusSearchResult = {
 };
 
 /**
- * Search elected officials of a given mandate type by (last) name and/or commune.
+ * Search elected officials of a given mandate type by (last) name, commune
+ * and/or département code (from the map filter).
  * Returns null when the RNE dataset or resource cannot be located.
  */
 export async function searchElus(options: {
   type: MandateType;
   name?: string;
   commune?: string;
+  /** INSEE département code, e.g. "69", "2A", "971". */
+  departementCode?: string;
   page?: number;
   pageSize?: number;
 }): Promise<ElusSearchResult | null> {
@@ -163,11 +169,22 @@ export async function searchElus(options: {
     filters[`${columns.commune}__contains`] = normalizeCommune(options.commune);
   }
 
-  const data = await getTabularRows(resource.id, {
-    page: options.page ?? 1,
-    pageSize: options.pageSize ?? 20,
-    filters,
-  });
+  const query = (deptCode?: string) => {
+    const all = { ...filters };
+    if (deptCode && columns.deptCode) all[`${columns.deptCode}__exact`] = deptCode;
+    return getTabularRows(resource.id, {
+      page: options.page ?? 1,
+      pageSize: options.pageSize ?? 20,
+      filters: all,
+    });
+  };
+
+  let data = await query(options.departementCode);
+  // Files disagree on zero-padding ("01" vs "1") — retry unpadded when empty.
+  if (data && data.rows.length === 0 && /^0\d$/.test(options.departementCode ?? '')) {
+    const retry = await query(options.departementCode!.slice(1));
+    if (retry && retry.rows.length > 0) data = retry;
+  }
   if (!data) return null;
 
   return {

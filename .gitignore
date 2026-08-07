@@ -23,4 +23,5 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
-data/
+# local data pipeline artifacts (repo root only — src/data/ is committed)
+/data/

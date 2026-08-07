@@ -103,6 +103,8 @@ export type GeoLevel = {
   pattern: RegExp;
   /** Matches the column holding the location label at that level. */
   labelPattern: RegExp;
+  /** Matches the column holding the INSEE code at that level, when useful. */
+  codePattern?: RegExp;
 };
 
 /** Most local first — also the fallback order when a level's file is missing. */
@@ -121,11 +123,13 @@ export const geoLevels: GeoLevel[] = [
     slug: 'departement',
     pattern: /par[-_ ]d[ée]partements?\b|niveau-dpt/i,
     labelPattern: /libell[ée].*d[ée]partement/i,
+    codePattern: /^code.*d[ée]partement/i,
   },
   {
     slug: 'region',
     pattern: /par[-_ ]r[ée]gions?\b|niveau-reg/i,
     labelPattern: /libell[ée].*r[ée]gion/i,
+    codePattern: /^code.*r[ée]gion/i,
   },
 ];
 
@@ -181,8 +185,13 @@ export type Turnout = {
 };
 
 export type CandidateScore = {
-  /** "Prénom Nom" for candidates, list label for European elections. */
+  /**
+   * "Prénom Nom" for candidates, list label for European elections, bare
+   * nuance code for the nuance-aggregated département files.
+   */
   name: string;
+  /** Compact display label: short list label or nuance when available. */
+  shortName: string | null;
   nuance: string | null;
   votes: number | null;
   pctExpressed: number | null;
@@ -192,10 +201,28 @@ export type CandidateScore = {
 
 export type LocationResult = {
   label: string;
+  /** Normalized INSEE code when the file carries one (département/région). */
+  code: string | null;
   department: string | null;
   turnout: Turnout;
   candidates: CandidateScore[];
 };
+
+/** 2022 files use letter codes for overseas départements; 2024 uses INSEE. */
+const OVERSEAS_LETTER_CODES: Record<string, string> = {
+  ZA: '971',
+  ZB: '972',
+  ZC: '973',
+  ZD: '974',
+  ZM: '976',
+};
+
+/** "1" → "01", 1 → "01", "ZA" → "971"; keeps "2A", "69", "971", "ZZ" as-is. */
+export function normalizeZoneCode(raw: unknown): string {
+  const code = String(raw ?? '').trim().toUpperCase();
+  if (OVERSEAS_LETTER_CODES[code]) return OVERSEAS_LETTER_CODES[code];
+  return /^\d$/.test(code) ? `0${code}` : code;
+}
 
 /** "12 345", "12,3", 12.3 → number; anything else → null. */
 function toNumber(value: unknown): number | null {
@@ -213,6 +240,7 @@ type CandidateBlock = {
   name?: string;
   firstName?: string;
   listLabel?: string;
+  shortLabel?: string;
   nuance?: string;
   votes?: string;
   pctExpressed?: string;
@@ -224,6 +252,7 @@ type CandidateBlock = {
 function roleOf(base: string): keyof CandidateBlock | null {
   if (/^pr[ée]nom/i.test(base)) return 'firstName';
   if (/^nom/i.test(base)) return 'name';
+  if (/libell[ée] abr[ée]g[ée]/i.test(base)) return 'shortLabel';
   if (/libell[ée] de (la )?liste/i.test(base)) return 'listLabel';
   if (/^nuance/i.test(base)) return 'nuance';
   if (/^voix$/i.test(base)) return 'votes';
@@ -235,6 +264,7 @@ function roleOf(base: string): keyof CandidateBlock | null {
 
 type Layout = {
   labelColumn: string;
+  codeColumn: string | null;
   departmentColumn: string | null;
   turnout: Record<keyof Turnout, string | null>;
   /** Wide-numbered layout: one block of column names per candidate index. */
@@ -260,6 +290,7 @@ export function detectLayout(columns: string[], level: GeoLevel): Layout | null 
 
   const layout: Layout = {
     labelColumn,
+    codeColumn: level.codePattern ? findColumn(columns, level.codePattern) : null,
     departmentColumn: findColumn(columns, /libell[ée].*d[ée]partement/i),
     turnout,
   };
@@ -283,12 +314,17 @@ export function detectLayout(columns: string[], level: GeoLevel): Layout | null 
     layout.blocks = [...numbered.entries()]
       .sort(([a], [b]) => a - b)
       .map(([, block]) => block)
-      .filter((b) => b.votes && (b.name || b.listLabel));
+      .filter((b) => b.votes && (b.name || b.listLabel || b.nuance));
     if (layout.blocks.length >= 2) return layout;
   }
 
-  // Positional (2022): named first block from "N°Panneau", then "Unnamed: N".
-  const start = columns.findIndex((c) => /panneau/i.test(c));
+  // Positional (2022): one named block, then "Unnamed: N" repeats. The block
+  // starts at "N°Panneau" (commune files) or "Sexe" (département files).
+  const starts = [
+    columns.findIndex((c) => /panneau/i.test(c)),
+    columns.findIndex((c) => /^sexe$/i.test(c)),
+  ].filter((i) => i !== -1);
+  const start = starts.length ? Math.min(...starts) : -1;
   const firstUnnamed = columns.findIndex((c) => /^unnamed/i.test(c));
   if (start !== -1) {
     const end = firstUnnamed === -1 ? columns.length : firstUnnamed;
@@ -304,16 +340,20 @@ export function detectLayout(columns: string[], level: GeoLevel): Layout | null 
 }
 
 function blockToScore(values: Record<keyof CandidateBlock, unknown>): CandidateScore | null {
-  const rawName = values.listLabel ?? values.name;
+  // Some département files aggregate by nuance only — the nuance is the name.
+  const rawName = values.listLabel ?? values.name ?? values.nuance;
   if (rawName === null || rawName === undefined || String(rawName).trim() === '') return null;
-  const name = values.listLabel
+  const name = values.listLabel || !values.name
     ? String(rawName).trim()
     : [values.firstName, values.name].filter(Boolean).map((v) => String(v).trim()).join(' ');
   const votes = toNumber(values.votes);
   if (votes === null) return null;
+  const shortLabel = values.shortLabel ? String(values.shortLabel).trim() : null;
+  const nuance = values.nuance ? String(values.nuance).trim() : null;
   return {
     name,
-    nuance: values.nuance ? String(values.nuance) : null,
+    shortName: shortLabel ?? nuance,
+    nuance,
     votes,
     pctExpressed: toNumber(values.pctExpressed),
     elected: /^(oui|true|[ée]lu)/i.test(String(values.elected ?? '')),
@@ -349,6 +389,7 @@ export function parseRow(row: Record<string, unknown>, layout: Layout): Location
 
   return {
     label: String(row[layout.labelColumn] ?? ''),
+    code: layout.codeColumn ? normalizeZoneCode(row[layout.codeColumn]) : null,
     department: layout.departmentColumn ? String(row[layout.departmentColumn] ?? '') || null : null,
     turnout: {
       inscrits: read(layout.turnout.inscrits),
@@ -434,6 +475,60 @@ export async function getElectionResults(options: {
         usedLevel: level.slug,
         locations,
         total: data.total,
+        resourceTitle: resource.title,
+        datasetPage: dataset.page,
+      };
+    }
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Nationwide map data
+// ---------------------------------------------------------------------------
+
+export type ElectionMapData = {
+  electionSlug: string;
+  /** The level actually served: région only when no département file works. */
+  level: 'departement' | 'region';
+  /** Keyed by normalized INSEE code. */
+  zones: LocationResult[];
+  resourceTitle: string;
+  datasetPage: string;
+};
+
+const MAP_MAX_PAGES = 5;
+const MAP_PAGE_SIZE = 50;
+
+/**
+ * Full-country results at département level (or région as a fallback) for
+ * the choropleth map. Returns null when no usable file exists.
+ */
+export async function getElectionMapData(election: Election): Promise<ElectionMapData | null> {
+  const dataset = await getElectionDataset(election);
+  if (!dataset) return null;
+
+  for (const slug of ['departement', 'region'] as const) {
+    const level = getGeoLevel(slug)!;
+    for (const resource of levelResourceCandidates(dataset, level)) {
+      const sample = await getTabularRows(resource.id, { pageSize: 1 });
+      if (!sample || sample.columns.length === 0) continue;
+      const layout = detectLayout(sample.columns, level);
+      if (!layout || !layout.codeColumn) continue;
+
+      const rows: Record<string, unknown>[] = [];
+      for (let page = 1; page <= MAP_MAX_PAGES; page++) {
+        const data = await getTabularRows(resource.id, { page, pageSize: MAP_PAGE_SIZE });
+        if (!data) break;
+        rows.push(...data.rows);
+        if (!data.total || rows.length >= data.total || data.rows.length < MAP_PAGE_SIZE) break;
+      }
+      if (rows.length === 0) continue;
+
+      return {
+        electionSlug: election.slug,
+        level: slug,
+        zones: rows.map((row) => parseRow(row, layout)),
         resourceTitle: resource.title,
         datasetPage: dataset.page,
       };
