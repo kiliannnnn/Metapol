@@ -2,9 +2,11 @@ export const en = {
   // common
   'theme': 'Theme',
   'language': 'Language',
+  'brand.tagline': 'Understand French politics through open data',
 
   // pages
   'nav.home': 'Home',
+  'nav.explore': 'Explore data',
   'nav.about': 'About',
   'nav.copyright': 'Copyright',
   'nav.cgu': 'Terms of Use',
@@ -16,13 +18,63 @@ export const en = {
   'nav.legalInfo': 'Legal Info',
   'nav.accessibility': 'Accessibility',
 
+  // home
+  'home.title': 'Welcome to Metapol',
+  'home.subtitle': 'Metapol helps you understand French political life — elections, elected officials, parliament, public finances — by exploring the open data published on data.gouv.fr.',
+  'home.cta.explore': 'Explore the data',
+  'home.cta.about': 'About the project',
+
+  // explore page
+  'explore.title': 'Explore political data',
+  'explore.intro': 'Search the data.gouv.fr open data catalog, or start from one of the curated topics below.',
+  'explore.search.placeholder': 'Search datasets (e.g. "élections législatives")',
+  'explore.search.button': 'Search',
+  'explore.topics.title': 'Topics',
+  'explore.results.title': 'Results for',
+  'explore.results.none': 'No datasets found for this search.',
+  'explore.results.error': 'Could not reach the data.gouv.fr API. Please try again in a moment.',
+  'explore.results.count': 'datasets found',
+  'explore.pagination.prev': 'Previous',
+  'explore.pagination.next': 'Next',
+  'explore.pagination.page': 'Page',
+
+  // topics
+  'topic.elections.title': 'Elections',
+  'topic.elections.desc': 'Results of presidential, legislative, European and local elections.',
+  'topic.elus.title': 'Elected officials',
+  'topic.elus.desc': 'The national directory of elected officials: MPs, senators, mayors, councillors.',
+  'topic.parlement.title': 'Parliament',
+  'topic.parlement.desc': 'Work of the Assemblée nationale and the Sénat: bills, votes, amendments.',
+  'topic.budget.title': 'State budget',
+  'topic.budget.desc': 'The state budget, public spending and finance bills.',
+  'topic.collectivites.title': 'Local government',
+  'topic.collectivites.desc': 'Accounts and budgets of regions, departments and municipalities.',
+  'topic.vie-politique.title': 'Political life',
+  'topic.vie-politique.desc': 'Political parties, campaign accounts and public funding of political life.',
+
+  // dataset detail page
+  'dataset.backToSearch': 'Back to search',
+  'dataset.openOnDatagouv': 'View on data.gouv.fr',
+  'dataset.producedBy': 'Published by',
+  'dataset.updated': 'Last updated',
+  'dataset.frequency': 'Update frequency',
+  'dataset.temporal': 'Time period',
+  'dataset.description': 'Description',
+  'dataset.resources': 'Files',
+  'dataset.resources.download': 'Download',
+  'dataset.preview.title': 'Data preview',
+  'dataset.preview.of': 'First rows of',
+  'dataset.preview.unavailable': 'No tabular preview is available for this dataset.',
+  'dataset.notFound': 'This dataset could not be found.',
+  'dataset.error': 'Could not load this dataset from the data.gouv.fr API. Please try again in a moment.',
+
   // error pages
   'error.401.title': "Unauthorized",
   'error.401.message': "Unauthorized access. You must be signed in to view this page.",
   'error.403.title': "Forbidden",
   'error.403.message': "You do not have permission to access this page.",
   'error.404.title': "Not Found",
-  'error.404.message': "The star you are looking for was not found in this galaxy.",
+  'error.404.message': "The page you are looking for was not found.",
   'error.418.title': "I'm a teapot",
   'error.418.message': "I'm a teapot — the server refuses to brew coffee with this request.",
   'error.503.title': "Service Unavailable",
@@ -54,19 +106,20 @@ export const en = {
   'footer.social': 'Social',
 
   // meta descriptions
-  'meta.home': 'Astronomia — starter templates, components and guides to build fast, accessible multilingual websites with Astro.',
-  'meta.about': 'About Kilian — developer portfolio and the tools used to build Astronomia (JavaScript, TypeScript).',
-  'meta.contact': 'Contact Kilian for project inquiries, collaboration or support.',
-  'meta.privacy': 'Privacy Policy — how Astronomia handles personal data, user rights and contact for data requests.',
+  'meta.home': 'Metapol — understand French politics through the open data and APIs of data.gouv.fr: elections, elected officials, parliament, public finances.',
+  'meta.explore': 'Explore French political open data from data.gouv.fr: search datasets about elections, elected officials, parliament and public finances.',
+  'meta.about': 'About Metapol — an open-source project to make French political data from data.gouv.fr easier to explore and understand.',
+  'meta.contact': 'Contact the Metapol team for questions, suggestions or contributions.',
+  'meta.privacy': 'Privacy Policy — how Metapol handles personal data, user rights and contact for data requests.',
   'meta.cookies': 'Cookie Policy — details on cookies used (theme, Supabase session) and cookieless analytics (Rybbit).',
   'meta.legal-notice': 'Legal Notice — publisher and hosting identification and legal contact information.',
-  'meta.legal-info': 'Legal & Useful Information — quick links and summaries of the site\'s legal pages and templates.',
+  'meta.legal-info': 'Legal & Useful Information — quick links and summaries of the site\'s legal pages.',
   'meta.accessibility': 'Accessibility Statement — accessibility commitments and how to report issues.',
   'meta.terms-of-use': 'Terms of Use — rules and conditions for using the site and its services.',
   'meta.terms-of-sale': 'Terms of Sale — commercial terms and conditions (if applicable).',
   'meta.copyright': 'Copyright Notice — ownership and rights for site content.',
-  'meta.signin': 'Sign in to your Astronomia account to access your dashboard and manage settings.',
-  'meta.signup': 'Create an Astronomia account — quick sign up to access dashboards, save settings, and more.',
+  'meta.signin': 'Sign in to your Metapol account to access your dashboard and manage settings.',
+  'meta.signup': 'Create a Metapol account — quick sign up to save your settings and follow the data you care about.',
 } as const;
 
 export default en;

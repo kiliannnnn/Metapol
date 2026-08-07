@@ -4,11 +4,11 @@ import { Icon } from "astro-icon/components";
 import getSocialLinks from '@/lib/socials';
 ---
 
-<Layout title="About" sidebar={false}>
+<Layout title="About — Metapol" sidebar={false}>
     <section class="container mx-auto px-6 py-20">
         <div class="max-w-3xl mx-auto">
-            <h1 class="text-3xl sm:text-4xl font-bold mb-4">About Kilian</h1>
-            <p class="text-lg text-muted-foreground mb-6">Hi — I'm Kilian, a French developer who particularly enjoys working with JavaScript and TypeScript to build awesome websites and more. I created Astronomia to speed up new projects with my favorite tools and practices.</p>
+            <h1 class="text-3xl sm:text-4xl font-bold mb-4">About Metapol</h1>
+            <p class="text-lg text-muted-foreground mb-6">Metapol is a personal project by Kilian, a French developer, to make French political life easier to understand. It relies entirely on the open data and public APIs of data.gouv.fr — elections, elected officials, parliament, public finances — and aims to present them in a way anyone can explore.</p>
 
 			<div class="flex gap-4">
 				{getSocialLinks().map((s) => (
