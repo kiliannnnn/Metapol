@@ -45,17 +45,5 @@ export function getNavLinks(lang: string, t: (k: any) => string, tRoute: (r: any
       label: t('nav.assistant'),
       icon: 'chat_outline',
     },
-    {
-      key: 'about',
-      href: getRelativeLocaleUrl(lang, tRoute('about')),
-      label: t('nav.about'),
-      icon: 'about_outline',
-    },
-    {
-      key: 'contact',
-      href: getRelativeLocaleUrl(lang, tRoute('contact')),
-      label: t('nav.contact'),
-      icon: 'letter_outline',
-    },
   ];
 }
