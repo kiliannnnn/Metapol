@@ -10,6 +10,7 @@ Built with Astro (SSR), Solid.js, Tailwind CSS + daisyUI, and Supabase for authe
 
 - **Understand / Comprendre** (`/learn`, `/fr/comprendre`) — plain-language, bilingual guides to French politics: the institutions of the Fifth Republic, every kind of election, how a law is made (navette, 49.3, ordonnances), the state budget (PLF/PLFSS, deficit, debt), and how political life is financed. Plus a **glossary** of 40+ political terms. Every guide deep-links into the live data explorer.
 - **Find your officials / Trouver ses élus** (`/officials`, `/fr/elus`) — search mayors, MPs, senators, and councillors by name or commune, live from the Répertoire National des Élus via the tabular API. Resources and columns are detected at runtime, so the feature survives re-uploads by the ministry.
+- **Civic assistant** (`/assistant`, `/fr/assistant`) — an optional chat assistant that answers questions about French politics simply and neutrally, powered by your own self-hosted [Ollama](https://ollama.com) server (nothing leaves your network). Enable it by setting `OLLAMA_URL` in `.env`; the answer stream is proxied through `/api/assistant`.
 - **Topic hub** (`/datasets`, `/fr/donnees`) — curated political topics (élections, élus, parlement, budget de l'État, collectivités, vie politique), each opening a live search against the data.gouv.fr catalog.
 - **Dataset search** — full-text search over the data.gouv.fr dataset catalog with pagination.
 - **Dataset pages** (`/datasets/<slug>`) — metadata, description, downloadable files, and a live preview of the first rows of tabular resources via the [tabular API](https://tabular-api.data.gouv.fr/api/doc).
@@ -61,6 +62,7 @@ None are required for the data features. Optional:
 
 - Server-side: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ADMIN_WHITELIST` (comma-separated user IDs)
 - Public: `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `PUBLIC_RYBBIT_URL`, `PUBLIC_RYBBIT_SITE_ID`
+- Assistant: `OLLAMA_URL` (e.g. `http://192.168.1.19:11434`), `OLLAMA_MODEL` (optional; defaults to the first installed model)
 
 ## Roadmap
 

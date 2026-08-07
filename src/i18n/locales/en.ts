@@ -73,6 +73,22 @@ export const en = {
   'learn.datasets.explore': 'Explore this data',
   'learn.otherGuides': 'Keep learning',
 
+  // assistant
+  'nav.assistant': 'Assistant',
+  'assistant.title': 'Civic assistant',
+  'assistant.intro': 'Ask anything about French politics — institutions, elections, laws, budget — and get a simple, neutral answer. Powered by your own local AI (Ollama): nothing leaves your network.',
+  'assistant.placeholder': 'Ask a question… (e.g. What does article 49.3 do?)',
+  'assistant.send': 'Send',
+  'assistant.thinking': 'Thinking…',
+  'assistant.error': 'The assistant could not answer. Check that your Ollama server is running and reachable, then try again.',
+  'assistant.disclaimer': 'AI-generated answers can contain mistakes. For the facts, rely on the guides and the official open data.',
+  'assistant.disabled': 'The assistant is not configured. Set OLLAMA_URL in your .env (e.g. http://192.168.1.19:11434) and restart the server to enable it.',
+  'assistant.starter.1': 'What does article 49.3 actually do?',
+  'assistant.starter.2': 'How is a French law made, in short?',
+  'assistant.starter.3': 'Why are there two rounds in French elections?',
+  'assistant.card.desc': 'Ask your questions in plain words and get simple, neutral answers — powered by your own local AI.',
+  'meta.assistant': 'Ask questions about French politics and get simple, neutral answers from a self-hosted AI assistant.',
+
   // quiz
   'quiz.title': 'Political knowledge quiz',
   'quiz.desc': '15 quick questions to test what you know — every answer comes with an explanation and a guide to read.',

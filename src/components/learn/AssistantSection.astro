@@ -1,0 +1,35 @@
+---
+import { getLangFromUrl, useTranslations } from "@/i18n/utils";
+import Assistant from "@/components/learn/Assistant";
+import { isAssistantEnabled } from "@/lib/ollama";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang) as (key: string) => string;
+
+const enabled = isAssistantEnabled();
+
+const labels = {
+	placeholder: t("assistant.placeholder"),
+	send: t("assistant.send"),
+	thinking: t("assistant.thinking"),
+	error: t("assistant.error"),
+	disclaimer: t("assistant.disclaimer"),
+	starters: [t("assistant.starter.1"), t("assistant.starter.2"), t("assistant.starter.3")],
+};
+---
+
+<section class="container mx-auto px-6 py-12 max-w-3xl">
+	<h1 class="text-3xl sm:text-4xl font-bold mb-3">
+		<span aria-hidden="true">💬</span>
+		{t("assistant.title")}
+	</h1>
+	<p class="text-lg opacity-80 mb-8">{t("assistant.intro")}</p>
+
+	{enabled ? (
+		<Assistant client:load labels={labels} />
+	) : (
+		<div role="alert" class="alert">
+			<span>{t("assistant.disabled")}</span>
+		</div>
+	)}
+</section>

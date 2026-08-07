@@ -73,6 +73,22 @@ export const fr = {
   'learn.datasets.explore': 'Explorer ces données',
   'learn.otherGuides': 'Continuer à apprendre',
 
+  // assistant
+  'nav.assistant': 'Assistant',
+  'assistant.title': 'Assistant civique',
+  'assistant.intro': 'Posez toutes vos questions sur la politique française — institutions, élections, lois, budget — et obtenez une réponse simple et neutre. Propulsé par votre propre IA locale (Ollama) : rien ne sort de votre réseau.',
+  'assistant.placeholder': 'Posez une question… (ex. À quoi sert l\'article 49.3 ?)',
+  'assistant.send': 'Envoyer',
+  'assistant.thinking': 'Réflexion…',
+  'assistant.error': 'L\'assistant n\'a pas pu répondre. Vérifiez que votre serveur Ollama est lancé et joignable, puis réessayez.',
+  'assistant.disclaimer': 'Les réponses générées par IA peuvent contenir des erreurs. Pour les faits, fiez-vous aux guides et aux données officielles.',
+  'assistant.disabled': 'L\'assistant n\'est pas configuré. Renseignez OLLAMA_URL dans votre .env (ex. http://192.168.1.19:11434) puis redémarrez le serveur pour l\'activer.',
+  'assistant.starter.1': 'À quoi sert vraiment l\'article 49.3 ?',
+  'assistant.starter.2': 'Comment une loi est-elle fabriquée, en résumé ?',
+  'assistant.starter.3': 'Pourquoi y a-t-il deux tours aux élections françaises ?',
+  'assistant.card.desc': 'Posez vos questions avec vos mots et obtenez des réponses simples et neutres — grâce à votre propre IA locale.',
+  'meta.assistant': 'Posez vos questions sur la politique française et obtenez des réponses simples et neutres d\'un assistant IA auto-hébergé.',
+
   // quiz
   'quiz.title': 'Quiz de culture politique',
   'quiz.desc': '15 questions rapides pour tester vos connaissances — chaque réponse est expliquée, avec un guide à lire.',
