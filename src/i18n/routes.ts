@@ -2,6 +2,8 @@ export const routes = {
   en: {
     'about': 'about',
     'explore': 'datasets',
+    'learn': 'learn',
+    'officials': 'officials',
     'dashboard': 'dashboard',
     'admin': 'administrator',
     'signin': 'signin',
@@ -19,6 +21,8 @@ export const routes = {
   fr: {
     'about': 'a-propos',
     'explore': 'donnees',
+    'learn': 'comprendre',
+    'officials': 'elus',
     'dashboard': 'tableau-de-bord',
     'admin': 'administrateur',
     'signin': 'se-connecter',

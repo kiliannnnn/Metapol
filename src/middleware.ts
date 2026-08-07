@@ -34,11 +34,11 @@ async function maintenance(context: APIContext, next: NextFunction): Promise<Res
 async function status({ url, rewrite }: APIContext, next: NextFunction): Promise<Response> {
     const response = await next();
     const errorPages: { [code: number]: string } = {
-        401: "error/401",
-        403: "error/403",
-        404: "error/404",
-        418: "error/418",
-        503: "error/503"
+        401: "/error/401",
+        403: "/error/403",
+        404: "/error/404",
+        418: "/error/418",
+        503: "/error/503"
     };
 
     const lang = getLangFromUrl(url);
@@ -47,7 +47,7 @@ async function status({ url, rewrite }: APIContext, next: NextFunction): Promise
         return rewrite(`${errorPages[response.status]}?l=${lang}`);
     }
     if (Object.values(errorPages).includes(url.pathname)) {
-        return new Response(await response.text(), { status: parseInt(url.pathname.slice(1)), headers: response.headers });
+        return new Response(await response.text(), { status: parseInt(url.pathname.split('/').pop()!), headers: response.headers });
     }
     return response;
 }

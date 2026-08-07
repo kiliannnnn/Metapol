@@ -129,15 +129,21 @@ export async function getDataset(idOrSlug: string): Promise<Dataset | null> {
 /**
  * Read the first rows of a tabular resource (CSV/XLSX) through the tabular API.
  * Returns null when the resource has not been parsed by the tabular service.
+ *
+ * `filters` are column filters in the tabular API syntax, e.g.
+ * `{ "Libellé de la commune__contains": "Lyon" }`.
  */
 export async function getTabularRows(
   resourceId: string,
-  options: { page?: number; pageSize?: number } = {},
+  options: { page?: number; pageSize?: number; filters?: Record<string, string> } = {},
 ): Promise<TabularRows | null> {
   const params = new URLSearchParams({
     page: String(options.page ?? 1),
     page_size: String(options.pageSize ?? 10),
   });
+  for (const [key, value] of Object.entries(options.filters ?? {})) {
+    if (value) params.set(key, value);
+  }
 
   type TabularResponse = {
     data: Record<string, unknown>[];

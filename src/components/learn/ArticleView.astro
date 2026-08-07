@@ -1,0 +1,101 @@
+---
+import { getLangFromUrl, useTranslations, useTranslationsRoute } from "@/i18n/utils";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { learnArticles, loc, type LearnArticle } from "@/lib/learn";
+
+const { article } = Astro.props as { article: LearnArticle };
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang) as (key: string) => string;
+const tRoute = useTranslationsRoute(lang);
+
+const learnPath = getRelativeLocaleUrl(lang, tRoute("learn")).replace(/\/$/, "");
+const explorePath = getRelativeLocaleUrl(lang, tRoute("explore")).replace(/\/$/, "");
+
+const paragraphs = (body: string) => body.split(/\n\n+/).map((p) => p.trim()).filter(Boolean);
+const otherArticles = learnArticles.filter((a) => a.slug !== article.slug);
+---
+
+<article class="container mx-auto px-6 py-12 max-w-3xl">
+	<a href={learnPath} class="link link-hover text-sm opacity-80">← {t("learn.backToLearn")}</a>
+
+	<header class="mt-4 mb-10">
+		<h1 class="text-3xl sm:text-4xl font-bold mb-4">
+			<span aria-hidden="true">{article.emoji}</span>
+			{loc(article.title, lang)}
+		</h1>
+		<p class="text-lg opacity-80">{loc(article.summary, lang)}</p>
+	</header>
+
+	<div class="space-y-10">
+		{article.sections.map((section) => (
+			<section>
+				{section.title && <h2 class="text-2xl font-semibold mb-4">{loc(section.title, lang)}</h2>}
+
+				{section.kind === "text" && (
+					<div class="space-y-4 leading-relaxed">
+						{paragraphs(loc(section.body, lang)).map((p) => <p>{p}</p>)}
+					</div>
+				)}
+
+				{section.kind === "facts" && (
+					<div class="grid gap-3 sm:grid-cols-2">
+						{section.items.map((item) => (
+							<div class="card bg-base-200 border border-base-300">
+								<div class="card-body p-4">
+									<p class="text-xs uppercase tracking-wide opacity-70">{loc(item.label, lang)}</p>
+									<p class="font-semibold">{loc(item.value, lang)}</p>
+								</div>
+							</div>
+						))}
+					</div>
+				)}
+
+				{section.kind === "steps" && (
+					<>
+						{section.intro && <p class="mb-4 leading-relaxed opacity-90">{loc(section.intro, lang)}</p>}
+						<ol class="relative border-l-2 border-base-300 ml-3 space-y-6">
+							{section.steps.map((step, i) => (
+								<li class="pl-6 relative">
+									<span class="absolute -left-[15px] top-0 w-7 h-7 rounded-full bg-primary text-primary-content text-sm font-bold flex items-center justify-center">{i + 1}</span>
+									<h3 class="font-semibold mb-1">{loc(step.title, lang)}</h3>
+									<p class="text-sm leading-relaxed opacity-90">{loc(step.body, lang)}</p>
+								</li>
+							))}
+						</ol>
+					</>
+				)}
+
+				{section.kind === "datasets" && (
+					<div class="card bg-base-200 border border-base-300">
+						<div class="card-body p-5">
+							{section.intro && <p class="text-sm opacity-80 mb-2">{loc(section.intro, lang)}</p>}
+							<div class="flex flex-wrap gap-2">
+								{section.queries.map((q) => (
+									<a
+										class="btn btn-sm btn-outline"
+										href={`${explorePath}?q=${encodeURIComponent(q.query)}`}
+									>
+										{loc(q.label, lang)} →
+									</a>
+								))}
+							</div>
+							<p class="text-xs opacity-60 mt-2">{t("learn.datasets.explore")} — data.gouv.fr</p>
+						</div>
+					</div>
+				)}
+			</section>
+		))}
+	</div>
+
+	<footer class="mt-14 pt-8 border-t border-base-300">
+		<h2 class="text-lg font-semibold mb-4">{t("learn.otherGuides")}</h2>
+		<div class="flex flex-wrap gap-2">
+			{otherArticles.map((a) => (
+				<a class="btn btn-sm btn-ghost border border-base-300" href={`${learnPath}/${a.slug}`}>
+					<span aria-hidden="true">{a.emoji}</span> {loc(a.title, lang)}
+				</a>
+			))}
+		</div>
+	</footer>
+</article>

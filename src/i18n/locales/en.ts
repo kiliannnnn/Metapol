@@ -7,6 +7,8 @@ export const en = {
   // pages
   'nav.home': 'Home',
   'nav.explore': 'Explore data',
+  'nav.learn': 'Understand',
+  'nav.officials': 'Elected officials',
   'nav.about': 'About',
   'nav.copyright': 'Copyright',
   'nav.cgu': 'Terms of Use',
@@ -20,9 +22,16 @@ export const en = {
 
   // home
   'home.title': 'Welcome to Metapol',
-  'home.subtitle': 'Metapol helps you understand French political life — elections, elected officials, parliament, public finances — by exploring the open data published on data.gouv.fr.',
+  'home.subtitle': 'Metapol helps you understand French political life — elections, elected officials, parliament, public finances — by explaining how it works and letting you explore the open data published on data.gouv.fr.',
   'home.cta.explore': 'Explore the data',
+  'home.cta.learn': 'Start understanding',
   'home.cta.about': 'About the project',
+  'home.cards.learn.title': 'Understand',
+  'home.cards.learn.desc': 'Plain-language guides to the institutions, elections, lawmaking and the state budget — plus a glossary of political terms.',
+  'home.cards.explore.title': 'Explore the data',
+  'home.cards.explore.desc': 'Search the data.gouv.fr open data catalog by topic and preview datasets directly in your browser.',
+  'home.cards.officials.title': 'Find your officials',
+  'home.cards.officials.desc': 'Look up mayors, MPs, senators and councillors by name or commune in the national directory of elected officials.',
 
   // explore page
   'explore.title': 'Explore political data',
@@ -51,6 +60,38 @@ export const en = {
   'topic.collectivites.desc': 'Accounts and budgets of regions, departments and municipalities.',
   'topic.vie-politique.title': 'Political life',
   'topic.vie-politique.desc': 'Political parties, campaign accounts and public funding of political life.',
+
+  // learn section
+  'learn.title': 'Understand French politics',
+  'learn.intro': 'Short, neutral guides that explain how French democracy works — no jargon, no prior knowledge needed. Each guide links to the real open data behind it.',
+  'learn.readGuide': 'Read the guide',
+  'learn.glossary.title': 'Glossary of political terms',
+  'learn.glossary.desc': 'The words you hear in the news — motion de censure, 49.3, cohabitation — explained in one or two sentences.',
+  'learn.glossary.intro': 'The political vocabulary you meet in French news, explained simply. Terms are listed alphabetically by their French name.',
+  'learn.backToLearn': 'All guides',
+  'learn.datasets.explore': 'Explore this data',
+  'learn.otherGuides': 'Keep learning',
+
+  // officials (élus) search
+  'elus.title': 'Find your elected officials',
+  'elus.intro': 'Search the Répertoire National des Élus — the official directory of every elected official in France, published by the Ministry of the Interior on data.gouv.fr.',
+  'elus.form.type': 'Mandate',
+  'elus.form.name': 'Last name',
+  'elus.form.name.placeholder': 'e.g. Martin',
+  'elus.form.commune': 'Commune',
+  'elus.form.commune.placeholder': 'e.g. Lyon',
+  'elus.form.submit': 'Search',
+  'elus.results.count': 'officials found',
+  'elus.results.none': 'No official matches this search. Try the last name alone, or check the spelling.',
+  'elus.results.error': 'Could not reach the data.gouv.fr API. Please try again in a moment.',
+  'elus.results.source': 'Source: Répertoire National des Élus,',
+  'elus.type.maires': 'Mayors',
+  'elus.type.conseillers-municipaux': 'Municipal councillors',
+  'elus.type.deputes': 'Members of Parliament (députés)',
+  'elus.type.senateurs': 'Senators',
+  'elus.type.conseillers-departementaux': 'Departmental councillors',
+  'elus.type.conseillers-regionaux': 'Regional councillors',
+  'elus.type.deputes-europeens': 'Members of the European Parliament',
 
   // dataset detail page
   'dataset.backToSearch': 'Back to search',
@@ -108,6 +149,8 @@ export const en = {
   // meta descriptions
   'meta.home': 'Metapol — understand French politics through the open data and APIs of data.gouv.fr: elections, elected officials, parliament, public finances.',
   'meta.explore': 'Explore French political open data from data.gouv.fr: search datasets about elections, elected officials, parliament and public finances.',
+  'meta.learn': 'Plain-language guides to French politics: institutions, elections, how a law is made, the state budget, political life — with a glossary.',
+  'meta.officials': 'Find French elected officials — mayors, MPs, senators, councillors — by name or commune in the Répertoire National des Élus.',
   'meta.about': 'About Metapol — an open-source project to make French political data from data.gouv.fr easier to explore and understand.',
   'meta.contact': 'Contact the Metapol team for questions, suggestions or contributions.',
   'meta.privacy': 'Privacy Policy — how Metapol handles personal data, user rights and contact for data requests.',

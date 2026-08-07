@@ -10,19 +10,42 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const tRoute = useTranslationsRoute(lang);
+
+const cards = [
+	{ key: 'learn', route: 'learn', emoji: '📚' },
+	{ key: 'explore', route: 'explore', emoji: '🔎' },
+	{ key: 'officials', route: 'officials', emoji: '👥' },
+] as const;
 ---
 
 <Layout title="Metapol — Understand French politics through open data">
-	<section class="flex-1 flex items-center justify-center">
-		<div class="max-w-3xl text-center px-6 py-20">
+	<section class="flex-1 flex flex-col items-center justify-center">
+		<div class="max-w-3xl text-center px-6 pt-20 pb-10">
 			<Icon name="metapol" class="w-16 h-16 mx-auto mb-4" />
 			<h1 class="text-4xl sm:text-5xl font-extrabold leading-tight mb-4">{t('home.title')}</h1>
 			<p class="text-lg text-muted-foreground mb-8">{t('home.subtitle')}</p>
 
 			<div class="flex flex-wrap justify-center gap-4">
-				<a class="btn btn-primary" href={getRelativeLocaleUrl(lang, tRoute("explore"))}>{t('home.cta.explore')}</a>
+				<a class="btn btn-primary" href={getRelativeLocaleUrl(lang, tRoute("learn"))}>{t('home.cta.learn')}</a>
 				<a class="btn btn-ghost" href={getRelativeLocaleUrl(lang, tRoute("about"))}>{t('home.cta.about')}</a>
 			</div>
+		</div>
+
+		<div class="grid gap-4 sm:grid-cols-3 max-w-5xl w-full px-6 pb-20">
+			{cards.map((card) => (
+				<a
+					href={getRelativeLocaleUrl(lang, tRoute(card.route))}
+					class="card bg-base-100 border border-base-300 hover:border-primary transition-colors"
+				>
+					<div class="card-body p-6">
+						<h2 class="card-title text-base">
+							<span aria-hidden="true" class="text-2xl">{card.emoji}</span>
+							{(t as any)(`home.cards.${card.key}.title`)}
+						</h2>
+						<p class="text-sm opacity-80">{(t as any)(`home.cards.${card.key}.desc`)}</p>
+					</div>
+				</a>
+			))}
 		</div>
 	</section>
 </Layout>

@@ -7,6 +7,8 @@ export const fr = {
   // pages
   'nav.home': 'Accueil',
   'nav.explore': 'Explorer les données',
+  'nav.learn': 'Comprendre',
+  'nav.officials': 'Élus',
   'nav.about': 'À propos',
   'nav.copyright': 'Droits d\'auteur',
   'nav.cgu': 'CGU',
@@ -20,9 +22,16 @@ export const fr = {
 
   // home
   'home.title': 'Bienvenue sur Metapol',
-  'home.subtitle': 'Metapol vous aide à comprendre la vie politique française — élections, élus, parlement, finances publiques — en explorant les données ouvertes publiées sur data.gouv.fr.',
+  'home.subtitle': 'Metapol vous aide à comprendre la vie politique française — élections, élus, parlement, finances publiques — en expliquant son fonctionnement et en vous laissant explorer les données ouvertes de data.gouv.fr.',
   'home.cta.explore': 'Explorer les données',
+  'home.cta.learn': 'Commencer à comprendre',
   'home.cta.about': 'À propos du projet',
+  'home.cards.learn.title': 'Comprendre',
+  'home.cards.learn.desc': 'Des guides en langage clair sur les institutions, les élections, la fabrique de la loi et le budget de l\'État — avec un glossaire des termes politiques.',
+  'home.cards.explore.title': 'Explorer les données',
+  'home.cards.explore.desc': 'Recherchez dans le catalogue de données ouvertes de data.gouv.fr par thématique et prévisualisez les jeux de données dans votre navigateur.',
+  'home.cards.officials.title': 'Trouver ses élus',
+  'home.cards.officials.desc': 'Retrouvez maires, députés, sénateurs et conseillers par nom ou par commune dans le répertoire national des élus.',
 
   // explore page
   'explore.title': 'Explorer les données politiques',
@@ -51,6 +60,38 @@ export const fr = {
   'topic.collectivites.desc': 'Comptes et budgets des régions, départements et communes.',
   'topic.vie-politique.title': 'Vie politique',
   'topic.vie-politique.desc': 'Partis politiques, comptes de campagne et financement public de la vie politique.',
+
+  // learn section
+  'learn.title': 'Comprendre la politique française',
+  'learn.intro': 'Des guides courts et neutres qui expliquent le fonctionnement de la démocratie française — sans jargon, sans prérequis. Chaque guide renvoie vers les vraies données ouvertes qui l\'illustrent.',
+  'learn.readGuide': 'Lire le guide',
+  'learn.glossary.title': 'Glossaire des termes politiques',
+  'learn.glossary.desc': 'Les mots entendus dans l\'actualité — motion de censure, 49.3, cohabitation — expliqués en une ou deux phrases.',
+  'learn.glossary.intro': 'Le vocabulaire politique de l\'actualité française, expliqué simplement. Les termes sont classés par ordre alphabétique.',
+  'learn.backToLearn': 'Tous les guides',
+  'learn.datasets.explore': 'Explorer ces données',
+  'learn.otherGuides': 'Continuer à apprendre',
+
+  // officials (élus) search
+  'elus.title': 'Trouver ses élus',
+  'elus.intro': 'Recherchez dans le Répertoire National des Élus — le répertoire officiel de tous les élus de France, publié par le ministère de l\'Intérieur sur data.gouv.fr.',
+  'elus.form.type': 'Mandat',
+  'elus.form.name': 'Nom de famille',
+  'elus.form.name.placeholder': 'ex. Martin',
+  'elus.form.commune': 'Commune',
+  'elus.form.commune.placeholder': 'ex. Lyon',
+  'elus.form.submit': 'Rechercher',
+  'elus.results.count': 'élus trouvés',
+  'elus.results.none': 'Aucun élu ne correspond à cette recherche. Essayez avec le nom seul, ou vérifiez l\'orthographe.',
+  'elus.results.error': 'Impossible de joindre l\'API de data.gouv.fr. Veuillez réessayer dans un instant.',
+  'elus.results.source': 'Source : Répertoire National des Élus,',
+  'elus.type.maires': 'Maires',
+  'elus.type.conseillers-municipaux': 'Conseillers municipaux',
+  'elus.type.deputes': 'Députés',
+  'elus.type.senateurs': 'Sénateurs',
+  'elus.type.conseillers-departementaux': 'Conseillers départementaux',
+  'elus.type.conseillers-regionaux': 'Conseillers régionaux',
+  'elus.type.deputes-europeens': 'Députés européens',
 
   // dataset detail page
   'dataset.backToSearch': 'Retour à la recherche',
@@ -108,6 +149,8 @@ export const fr = {
   // meta descriptions
   'meta.home': 'Metapol — comprendre la politique française grâce aux données ouvertes et aux API de data.gouv.fr : élections, élus, parlement, finances publiques.',
   'meta.explore': 'Explorez les données ouvertes politiques de data.gouv.fr : recherchez des jeux de données sur les élections, les élus, le parlement et les finances publiques.',
+  'meta.learn': 'Guides en langage clair sur la politique française : institutions, élections, fabrique de la loi, budget de l\'État, vie politique — avec un glossaire.',
+  'meta.officials': 'Trouvez les élus français — maires, députés, sénateurs, conseillers — par nom ou commune dans le Répertoire National des Élus.',
   'meta.about': 'À propos de Metapol — un projet open source pour rendre les données politiques de data.gouv.fr plus faciles à explorer et à comprendre.',
   'meta.contact': 'Contactez l\'équipe de Metapol pour vos questions, suggestions ou contributions.',
   'meta.privacy': 'Politique de confidentialité — comment Metapol traite les données personnelles, droits et contact pour les demandes.',

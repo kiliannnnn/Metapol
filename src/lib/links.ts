@@ -16,10 +16,22 @@ export function getNavLinks(lang: string, t: (k: any) => string, tRoute: (r: any
       icon: 'home_outline',
     },
     {
+      key: 'learn',
+      href: getRelativeLocaleUrl(lang, tRoute('learn')),
+      label: t('nav.learn'),
+      icon: 'book_outline',
+    },
+    {
       key: 'explore',
       href: getRelativeLocaleUrl(lang, tRoute('explore')),
       label: t('nav.explore'),
       icon: 'ballot_outline',
+    },
+    {
+      key: 'officials',
+      href: getRelativeLocaleUrl(lang, tRoute('officials')),
+      label: t('nav.officials'),
+      icon: 'person_outline',
     },
     {
       key: 'about',

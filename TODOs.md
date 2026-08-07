@@ -6,12 +6,14 @@ Roadmap for turning Metapol into a real tool for understanding French politics.
 
 ## Data features
 
-- [ ] **Élus pages** — dedicated views over the Répertoire National des Élus (search a mayor/MP by name or commune) using the tabular API instead of raw dataset pages.
+- [x] **Élus search** — search the Répertoire National des Élus by mandate, name and commune via the tabular API (`/officials`, `/fr/elus`).
+- [x] **Glossary / pedagogy** — "Comprendre" section with 5 bilingual guides + glossary (`/learn`, `/fr/comprendre`).
 - [ ] **Election results explorer** — pick an election + commune and see the results, with charts (participation, scores by candidate/list).
-- [ ] **Parliament activity** — surface Assemblée nationale / Sénat open data (votes, amendments) with explanations of the legislative process.
-- [ ] **Glossary / pedagogy** — short explainers ("what is a loi de finances?", "how are senators elected?") linked from topic pages.
+- [ ] **Parliament activity** — surface Assemblée nationale / Sénat open data (votes, amendments) beyond catalog search.
 - [ ] **Saved datasets** — let signed-in users bookmark datasets/searches (Supabase table + dashboard section).
 - [ ] Add charts (participation, budgets over time) — consider a small charting lib or SVG rendering server-side.
+- [ ] Link related learn guides from explore topic cards (learn → explore already exists).
+- [ ] Élus detail view (all mandates of one person across RNE files).
 
 ## Technical
 
