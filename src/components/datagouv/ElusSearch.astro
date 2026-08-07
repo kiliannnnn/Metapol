@@ -1,0 +1,137 @@
+---
+import { getLangFromUrl, useTranslations } from "@/i18n/utils";
+import { mandateTypes, getMandateType, searchElus, type ElusSearchResult } from "@/lib/rne";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang) as (key: string) => string;
+
+const params = Astro.url.searchParams;
+const typeSlug = params.get("type") ?? "";
+const name = params.get("nom")?.trim() ?? "";
+const commune = params.get("commune")?.trim() ?? "";
+const pageParam = Number(params.get("page") ?? "1");
+const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
+
+const type = getMandateType(typeSlug);
+const hasQuery = Boolean(type && (name || commune));
+
+const PAGE_SIZE = 20;
+let result: ElusSearchResult | null = null;
+let apiError = false;
+if (type && hasQuery) {
+	try {
+		result = await searchElus({ type, name, commune, page, pageSize: PAGE_SIZE });
+		if (!result) apiError = true;
+	} catch {
+		apiError = true;
+	}
+}
+
+const totalPages = result?.total ? Math.max(1, Math.ceil(result.total / PAGE_SIZE)) : 1;
+const pageUrl = (p: number) => {
+	const search = new URLSearchParams();
+	search.set("type", typeSlug);
+	if (name) search.set("nom", name);
+	if (commune) search.set("commune", commune);
+	search.set("page", String(p));
+	return `${Astro.url.pathname}?${search}`;
+};
+
+const cell = (value: unknown) => (value === null || value === undefined ? "" : String(value));
+---
+
+<section class="container mx-auto px-6 py-12 max-w-5xl">
+	<h1 class="text-3xl sm:text-4xl font-bold mb-3">{t("elus.title")}</h1>
+	<p class="text-lg opacity-80 mb-8 max-w-3xl">{t("elus.intro")}</p>
+
+	<form method="get" action={Astro.url.pathname} class="card bg-base-200 border border-base-300 mb-10">
+		<div class="card-body p-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			<label class="form-control">
+				<span class="label-text mb-1">{t("elus.form.type")}</span>
+				<select name="type" class="select select-bordered w-full">
+					{mandateTypes.map((m) => (
+						<option value={m.slug} selected={m.slug === typeSlug || (!typeSlug && m.slug === "maires")}>
+							{m.emoji} {t(`elus.type.${m.slug}`)}
+						</option>
+					))}
+				</select>
+			</label>
+			<label class="form-control">
+				<span class="label-text mb-1">{t("elus.form.name")}</span>
+				<input
+					type="text"
+					name="nom"
+					value={name}
+					placeholder={t("elus.form.name.placeholder")}
+					class="input input-bordered w-full"
+				/>
+			</label>
+			<label class="form-control">
+				<span class="label-text mb-1">{t("elus.form.commune")}</span>
+				<input
+					type="text"
+					name="commune"
+					value={commune}
+					placeholder={t("elus.form.commune.placeholder")}
+					class="input input-bordered w-full"
+				/>
+			</label>
+			<div class="form-control justify-end">
+				<button type="submit" class="btn btn-primary w-full">{t("elus.form.submit")}</button>
+			</div>
+		</div>
+	</form>
+
+	{apiError && (
+		<div role="alert" class="alert alert-error">
+			<span>{t("elus.results.error")}</span>
+		</div>
+	)}
+
+	{result && (
+		<>
+			<div class="flex items-baseline justify-between gap-4 mb-4">
+				<h2 class="text-xl font-semibold">{t(`elus.type.${typeSlug}`)}</h2>
+				{typeof result.total === "number" && (
+					<span class="text-sm opacity-70 whitespace-nowrap">{result.total} {t("elus.results.count")}</span>
+				)}
+			</div>
+
+			{result.rows.length === 0 ? (
+				<div role="alert" class="alert">
+					<span>{t("elus.results.none")}</span>
+				</div>
+			) : (
+				<div class="overflow-x-auto border border-base-300 rounded-box">
+					<table class="table table-zebra table-sm">
+						<thead>
+							<tr>
+								{result.columns.display.map((c) => <th>{c}</th>)}
+							</tr>
+						</thead>
+						<tbody>
+							{result.rows.map((row) => (
+								<tr>
+									{result!.columns.display.map((c) => <td class="max-w-xs truncate">{cell(row[c])}</td>)}
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			)}
+
+			{totalPages > 1 && (
+				<nav class="join mt-6 flex justify-center" aria-label="Pagination">
+					{page > 1 && <a class="btn join-item" href={pageUrl(page - 1)}>{t("explore.pagination.prev")}</a>}
+					<span class="btn btn-ghost join-item pointer-events-none">{t("explore.pagination.page")} {page} / {totalPages}</span>
+					{page < totalPages && <a class="btn join-item" href={pageUrl(page + 1)}>{t("explore.pagination.next")}</a>}
+				</nav>
+			)}
+
+			<p class="text-xs opacity-60 mt-4">
+				{t("elus.results.source")} « {result.resourceTitle} » —
+				<a class="link" href={result.datasetPage} target="_blank" rel="noopener noreferrer">data.gouv.fr</a>
+			</p>
+		</>
+	)}
+</section>

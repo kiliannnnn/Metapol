@@ -1,0 +1,22 @@
+---
+import Layout from "@/layouts/Main.astro";
+import DatasetDetail from "@/components/datagouv/DatasetDetail.astro";
+import { getDataset, plainTextExcerpt, type Dataset } from "@/lib/datagouv";
+
+const { id } = Astro.params;
+
+let dataset: Dataset | null = null;
+let apiError = false;
+try {
+	dataset = await getDataset(id!);
+} catch {
+	apiError = true;
+}
+---
+
+<Layout
+	title={dataset ? `${dataset.title} — Metapol` : "Dataset — Metapol"}
+	description={dataset ? plainTextExcerpt(dataset.description, 160) : undefined}
+>
+	<DatasetDetail dataset={dataset} apiError={apiError} />
+</Layout>

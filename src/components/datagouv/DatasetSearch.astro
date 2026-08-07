@@ -1,0 +1,133 @@
+---
+import { getLangFromUrl, useTranslations, useTranslationsRoute } from "@/i18n/utils";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import {
+	searchDatasets,
+	plainTextExcerpt,
+	formatDate,
+	type Paginated,
+	type DatasetSummary,
+} from "@/lib/datagouv";
+import topics from "@/lib/topics";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang) as (key: string) => string;
+const tRoute = useTranslationsRoute(lang);
+
+const basePath = getRelativeLocaleUrl(lang, tRoute("explore")).replace(/\/$/, "");
+
+const q = Astro.url.searchParams.get("q")?.trim() ?? "";
+const pageParam = Number(Astro.url.searchParams.get("page") ?? "1");
+const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
+
+let results: Paginated<DatasetSummary> | null = null;
+let apiError = false;
+if (q) {
+	try {
+		results = await searchDatasets({ q, page, pageSize: 10 });
+	} catch {
+		apiError = true;
+	}
+}
+
+const totalPages = results ? Math.max(1, Math.ceil(results.total / results.page_size)) : 1;
+const pageUrl = (p: number) => `${basePath}?q=${encodeURIComponent(q)}&page=${p}`;
+const datasetUrl = (d: DatasetSummary) => `${basePath}/${d.slug ?? d.id}`;
+---
+
+<section class="container mx-auto px-6 py-12 max-w-5xl">
+	<h1 class="text-3xl sm:text-4xl font-bold mb-3">{t("explore.title")}</h1>
+	<p class="text-lg opacity-80 mb-8">{t("explore.intro")}</p>
+
+	<form method="get" action={basePath} class="join w-full mb-10">
+		<input
+			type="search"
+			name="q"
+			value={q}
+			placeholder={t("explore.search.placeholder")}
+			class="input input-bordered join-item w-full"
+			aria-label={t("explore.search.placeholder")}
+		/>
+		<button type="submit" class="btn btn-primary join-item">{t("explore.search.button")}</button>
+	</form>
+
+	{!q && (
+		<>
+			<h2 class="text-xl font-semibold mb-4">{t("explore.topics.title")}</h2>
+			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
+				{topics.map((topic) => {
+					const relatedHref =
+						topic.related?.type === "learn"
+							? `${getRelativeLocaleUrl(lang, tRoute("learn")).replace(/\/$/, "")}/${topic.related.slug}`
+							: topic.related?.type === "officials"
+								? getRelativeLocaleUrl(lang, tRoute("officials"))
+								: null;
+					const relatedLabel =
+						topic.related?.type === "officials" ? t("elus.title") : t("explore.topics.guide");
+					return (
+						<div class="card bg-base-100 border border-base-300 hover:border-primary transition-colors">
+							<div class="card-body p-5">
+								<a href={`${basePath}?q=${encodeURIComponent(topic.query)}`} class="flex-1">
+									<h3 class="card-title text-base">
+										<span aria-hidden="true">{topic.emoji}</span>
+										{t(`topic.${topic.slug}.title`)}
+									</h3>
+									<p class="text-sm opacity-80 mt-2">{t(`topic.${topic.slug}.desc`)}</p>
+								</a>
+								{relatedHref && (
+									<a href={relatedHref} class="link link-primary text-sm mt-1">
+										{relatedLabel} →
+									</a>
+								)}
+							</div>
+						</div>
+					);
+				})}
+			</div>
+		</>
+	)}
+
+	{apiError && (
+		<div role="alert" class="alert alert-error">
+			<span>{t("explore.results.error")}</span>
+		</div>
+	)}
+
+	{results && (
+		<>
+			<div class="flex items-baseline justify-between gap-4 mb-4">
+				<h2 class="text-xl font-semibold">{t("explore.results.title")} « {q} »</h2>
+				<span class="text-sm opacity-70 whitespace-nowrap">{results.total} {t("explore.results.count")}</span>
+			</div>
+
+			{results.data.length === 0 && (
+				<div role="alert" class="alert">
+					<span>{t("explore.results.none")}</span>
+				</div>
+			)}
+
+			<div class="space-y-4">
+				{results.data.map((d) => (
+					<a href={datasetUrl(d)} class="card bg-base-100 border border-base-300 hover:border-primary transition-colors block">
+						<div class="card-body p-5">
+							<h3 class="card-title text-base">{d.title}</h3>
+							<p class="text-sm opacity-80">{plainTextExcerpt(d.description)}</p>
+							<div class="flex flex-wrap gap-x-4 gap-y-1 text-xs opacity-70 mt-1">
+								{d.organization?.name && <span>{t("dataset.producedBy")} {d.organization.name}</span>}
+								{formatDate(d.last_update, lang) && <span>{t("dataset.updated")} : {formatDate(d.last_update, lang)}</span>}
+							</div>
+						</div>
+					</a>
+				))}
+			</div>
+
+			{totalPages > 1 && (
+				<nav class="join mt-8 flex justify-center" aria-label="Pagination">
+					{page > 1 && <a class="btn join-item" href={pageUrl(page - 1)}>{t("explore.pagination.prev")}</a>}
+					<span class="btn btn-ghost join-item pointer-events-none">{t("explore.pagination.page")} {page} / {totalPages}</span>
+					{page < totalPages && <a class="btn join-item" href={pageUrl(page + 1)}>{t("explore.pagination.next")}</a>}
+				</nav>
+			)}
+		</>
+	)}
+</section>

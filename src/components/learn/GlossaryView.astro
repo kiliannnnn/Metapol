@@ -1,0 +1,54 @@
+---
+import { getLangFromUrl, useTranslations, useTranslationsRoute } from "@/i18n/utils";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { glossaire, loc } from "@/lib/learn";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang) as (key: string) => string;
+const tRoute = useTranslationsRoute(lang);
+
+const learnPath = getRelativeLocaleUrl(lang, tRoute("learn")).replace(/\/$/, "");
+
+// Group terms by first letter of the French term for the alphabet navigation.
+const normalize = (s: string) =>
+	s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
+const groups = new Map<string, typeof glossaire>();
+for (const entry of glossaire) {
+	const letter = normalize(entry.term.fr).charAt(0);
+	if (!groups.has(letter)) groups.set(letter, []);
+	groups.get(letter)!.push(entry);
+}
+const letters = [...groups.keys()].sort();
+---
+
+<section class="container mx-auto px-6 py-12 max-w-3xl">
+	<a href={learnPath} class="link link-hover text-sm opacity-80">← {t("learn.backToLearn")}</a>
+
+	<h1 class="text-3xl sm:text-4xl font-bold mt-4 mb-3">
+		<span aria-hidden="true">📖</span>
+		{t("learn.glossary.title")}
+	</h1>
+	<p class="text-lg opacity-80 mb-8">{t("learn.glossary.intro")}</p>
+
+	<nav class="flex flex-wrap gap-1 mb-10" aria-label="Alphabet">
+		{letters.map((letter) => (
+			<a class="btn btn-xs btn-ghost border border-base-300" href={`#glossaire-${letter}`}>{letter}</a>
+		))}
+	</nav>
+
+	<div class="space-y-10">
+		{letters.map((letter) => (
+			<section id={`glossaire-${letter}`}>
+				<h2 class="text-xl font-bold border-b border-base-300 pb-1 mb-4">{letter}</h2>
+				<dl class="space-y-5">
+					{groups.get(letter)!.map((entry) => (
+						<div>
+							<dt class="font-semibold">{loc(entry.term, lang)}</dt>
+							<dd class="text-sm leading-relaxed opacity-90 mt-1">{loc(entry.definition, lang)}</dd>
+						</div>
+					))}
+				</dl>
+			</section>
+		))}
+	</div>
+</section>

@@ -22,7 +22,10 @@ const lang = getLangFromUrl(Astro.url);
                 <Nav />
             </div>
         </div>
-        <a href={getRelativeLocaleUrl(lang, "")} class="btn btn-ghost text-xl">Astronomia</a>
+        <a href={getRelativeLocaleUrl(lang, "")} class="btn btn-ghost text-xl">
+            <Icon name="metapol" class="w-7 h-7" />
+            Metapol
+        </a>
     </div>
     <div class="navbar-center hidden lg:flex">
         <Nav />

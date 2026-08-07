@@ -1,0 +1,77 @@
+---
+import { getLangFromUrl, useTranslations, useTranslationsRoute } from "@/i18n/utils";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { learnArticles, loc } from "@/lib/learn";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang) as (key: string) => string;
+const tRoute = useTranslationsRoute(lang);
+
+const basePath = getRelativeLocaleUrl(lang, tRoute("learn")).replace(/\/$/, "");
+const glossarySlug = lang === "fr" ? "glossaire" : "glossary";
+---
+
+<section class="container mx-auto px-6 py-12 max-w-5xl">
+	<h1 class="text-3xl sm:text-4xl font-bold mb-3">{t("learn.title")}</h1>
+	<p class="text-lg opacity-80 mb-10 max-w-3xl">{t("learn.intro")}</p>
+
+	<div class="grid gap-4 sm:grid-cols-2 mb-8">
+		{learnArticles.map((article) => (
+			<a
+				href={`${basePath}/${article.slug}`}
+				class="card bg-base-100 border border-base-300 hover:border-primary transition-colors"
+			>
+				<div class="card-body p-6">
+					<h2 class="card-title">
+						<span aria-hidden="true" class="text-2xl">{article.emoji}</span>
+						{loc(article.title, lang)}
+					</h2>
+					<p class="text-sm opacity-80">{loc(article.summary, lang)}</p>
+					<span class="link link-primary text-sm mt-2">{t("learn.readGuide")} →</span>
+				</div>
+			</a>
+		))}
+
+		<a
+			href={`${basePath}/${glossarySlug}`}
+			class="card bg-base-200 border border-base-300 hover:border-primary transition-colors"
+		>
+			<div class="card-body p-6">
+				<h2 class="card-title">
+					<span aria-hidden="true" class="text-2xl">📖</span>
+					{t("learn.glossary.title")}
+				</h2>
+				<p class="text-sm opacity-80">{t("learn.glossary.desc")}</p>
+				<span class="link link-primary text-sm mt-2">{t("learn.readGuide")} →</span>
+			</div>
+		</a>
+
+		<a
+			href={`${basePath}/quiz`}
+			class="card bg-base-200 border border-base-300 hover:border-primary transition-colors"
+		>
+			<div class="card-body p-6">
+				<h2 class="card-title">
+					<span aria-hidden="true" class="text-2xl">🎯</span>
+					{t("quiz.title")}
+				</h2>
+				<p class="text-sm opacity-80">{t("quiz.desc")}</p>
+				<span class="link link-primary text-sm mt-2">{t("learn.readGuide")} →</span>
+			</div>
+		</a>
+
+		<a
+			href={getRelativeLocaleUrl(lang, tRoute("assistant"))}
+			class="card bg-base-200 border border-base-300 hover:border-primary transition-colors"
+		>
+			<div class="card-body p-6">
+				<h2 class="card-title">
+					<span aria-hidden="true" class="text-2xl">💬</span>
+					{t("assistant.title")}
+				</h2>
+				<p class="text-sm opacity-80">{t("assistant.card.desc")}</p>
+				<span class="link link-primary text-sm mt-2">{t("learn.readGuide")} →</span>
+			</div>
+		</a>
+	</div>
+</section>

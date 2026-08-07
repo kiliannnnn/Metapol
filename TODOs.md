@@ -1,30 +1,31 @@
-# TODOs — Astronomia
+# TODOs — Metapol
 
-This file consolidates `TODO` markers and gives a prioritized checklist of edits commonly required when turning this starter into a production site.
+Roadmap for turning Metapol into a real tool for understanding French politics.
 
 ---
 
-High priority
+## Data features
 
-- [ ] Create a `.env` from `.env.example` and fill required values (Supabase, ADMIN_WHITELIST, etc.). Without valid keys auth will be disabled.
-- [ ] `astro.config.mjs` — Set `site` to your production URL and trim `i18n.locales` to only the locales you will serve (affects sitemap and hreflang).
-- [ ] `src/database.types.ts` — Replace the placeholder with your actual database types/schema; this enables typed Supabase responses and better DX.
-- [ ] `src/middleware.ts` — Add/adjust `protectedRoutes` and `adminRoutes` to match your app routes and set `ADMIN_WHITELIST` env accordingly.
+- [x] **Élus search** — search the Répertoire National des Élus by mandate, name and commune via the tabular API (`/officials`, `/fr/elus`).
+- [x] **Glossary / pedagogy** — "Comprendre" section with 5 bilingual guides + glossary (`/learn`, `/fr/comprendre`).
+- [ ] **Election results explorer** — pick an election + commune and see the results, with charts (participation, scores by candidate/list).
+- [ ] **Parliament activity** — surface Assemblée nationale / Sénat open data (votes, amendments) beyond catalog search.
+- [ ] **Saved datasets** — let signed-in users bookmark datasets/searches (Supabase table + dashboard section).
+- [ ] Add charts (participation, budgets over time) — consider a small charting lib or SVG rendering server-side.
+- [ ] Link related learn guides from explore topic cards (learn → explore already exists).
+- [ ] Élus detail view (all mandates of one person across RNE files).
 
-Medium priority
+## Technical
 
-- [ ] `src/pages/robots.txt.ts` — Update robots rules for production vs. staging; ensure sitemap URL is correct for your `site` setting.
-- [ ] `src/env.d.ts` — Remove/comment env vars you don't use and add typings for any custom env values your project needs.
-- [ ] `src/lib/supabase.ts` — Verify that the env variable names match your deployment provider and that `Database` generic points to `src/database.types.ts`.
- - [ ] Update favicons & web app manifest — Generate a favicon package (for web, iOS, Android) at https://realfavicongenerator.net/, then replace files in `public/` (e.g. `favicon.ico`, `favicon-*.png`, `apple-touch-icon.png`, `site.webmanifest`) and verify meta/link tags in `src/layouts/Base.astro` point to the correct filenames.
+- [ ] Cache data.gouv.fr responses more durably (e.g. Supabase or file cache) if traffic grows; current cache is in-memory per server instance.
+- [ ] Render dataset descriptions as sanitized markdown instead of plain text.
+- [ ] Add hreflang support for dynamic dataset pages (currently only static routes are mapped).
+- [ ] Set the final production URL in `astro.config.mjs` (`site`).
+- [ ] Replace template favicons/manifest icons with Metapol branding (https://realfavicongenerator.net/).
+- [ ] Fill `src/database.types.ts` once a Supabase schema exists.
 
-Low priority
+## Template leftovers (from Astronomia starter)
 
-- [ ] `src/styles/global.css` — Personalize color tokens and theme variables (light/dark).
-- [ ] `src/components/*` — Replace example UI (Avatar, Nav, Footer) with your branding and copy.
-
-Notes & workflow
-
-- Search the repo for `TODO :` (note the space after the colon) to jump to inline guidance comments.
-- Use this file as your checklist; check items off here or create issues for larger tasks.
-- After making changes, run the dev server and verify the sitemap/robots and protected routes behave as expected.
+- [ ] Review legal pages (`privacy`, `cookies`, `mentions légales`, …) and adapt them to Metapol.
+- [ ] Update `src/lib/socials.ts` links if the project gets its own accounts.
+- [ ] Configure `ADMIN_WHITELIST` and protected routes in `src/middleware.ts` when admin features appear.

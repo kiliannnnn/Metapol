@@ -9,13 +9,13 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://astro.build/config
 export default defineConfig({
-  // TODO : Change this to your site URL
-  site: 'https://astronomia.kilian.ovh',
+  // TODO : Change this to your production URL when deploying
+  site: 'https://metapol.kilian.ovh',
 
   integrations: [sitemap(), partytown(), solidJs(), icon()],
 
   i18n: {
-  locales: ["en", "fr", "es", "ja"], // TODO : Adapt to your needs
+  locales: ["en", "fr"],
   defaultLocale: "en",
     routing: {
       prefixDefaultLocale: false

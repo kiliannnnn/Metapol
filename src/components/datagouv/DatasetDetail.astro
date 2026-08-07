@@ -1,0 +1,141 @@
+---
+import { getLangFromUrl, useTranslations, useTranslationsRoute } from "@/i18n/utils";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import {
+	getTabularRows,
+	isTabularFormat,
+	formatFilesize,
+	formatDate,
+	type Dataset,
+	type TabularRows,
+	type DatasetResource,
+} from "@/lib/datagouv";
+
+const { dataset, apiError = false } = Astro.props as { dataset: Dataset | null; apiError?: boolean };
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang) as (key: string) => string;
+const tRoute = useTranslationsRoute(lang);
+
+const basePath = getRelativeLocaleUrl(lang, tRoute("explore")).replace(/\/$/, "");
+
+const MAX_PREVIEW_COLUMNS = 10;
+const MAX_RESOURCES = 20;
+
+let previewResource: DatasetResource | null = null;
+let preview: TabularRows | null = null;
+if (dataset) {
+	previewResource = dataset.resources.find((r) => isTabularFormat(r.format)) ?? null;
+	if (previewResource) {
+		try {
+			preview = await getTabularRows(previewResource.id, { pageSize: 10 });
+		} catch {
+			preview = null;
+		}
+	}
+}
+const previewColumns = preview ? preview.columns.slice(0, MAX_PREVIEW_COLUMNS) : [];
+
+const cell = (value: unknown) => (value === null || value === undefined ? "" : String(value));
+---
+
+<section class="container mx-auto px-6 py-12 max-w-5xl">
+	<a href={basePath} class="link link-hover text-sm opacity-80">← {t("dataset.backToSearch")}</a>
+
+	{apiError && (
+		<div role="alert" class="alert alert-error mt-6">
+			<span>{t("dataset.error")}</span>
+		</div>
+	)}
+
+	{!apiError && !dataset && (
+		<div role="alert" class="alert mt-6">
+			<span>{t("dataset.notFound")}</span>
+		</div>
+	)}
+
+	{dataset && (
+		<>
+			<div class="mt-4 mb-8">
+				<h1 class="text-3xl sm:text-4xl font-bold mb-3">{dataset.title}</h1>
+				<div class="flex flex-wrap gap-x-6 gap-y-2 text-sm opacity-80 mb-4">
+					{dataset.organization?.name && (
+						<span>{t("dataset.producedBy")} <strong>{dataset.organization.name}</strong></span>
+					)}
+					{formatDate(dataset.last_update, lang) && (
+						<span>{t("dataset.updated")} : {formatDate(dataset.last_update, lang)}</span>
+					)}
+					{dataset.temporal_coverage?.start && (
+						<span>
+							{t("dataset.temporal")} : {formatDate(dataset.temporal_coverage.start, lang)}
+							{dataset.temporal_coverage.end ? ` → ${formatDate(dataset.temporal_coverage.end, lang)}` : ""}
+						</span>
+					)}
+				</div>
+				<a href={dataset.page} target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline">
+					{t("dataset.openOnDatagouv")} ↗
+				</a>
+			</div>
+
+			{dataset.description && (
+				<div class="mb-10">
+					<h2 class="text-xl font-semibold mb-3">{t("dataset.description")}</h2>
+					<div class="card bg-base-100 border border-base-300">
+						<div class="card-body p-5 max-h-96 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed">{dataset.description}</div>
+					</div>
+				</div>
+			)}
+
+			{preview && preview.rows.length > 0 && previewResource && (
+				<div class="mb-10">
+					<h2 class="text-xl font-semibold mb-1">{t("dataset.preview.title")}</h2>
+					<p class="text-sm opacity-70 mb-3">{t("dataset.preview.of")} « {previewResource.title} »</p>
+					<div class="overflow-x-auto border border-base-300 rounded-box">
+						<table class="table table-zebra table-sm">
+							<thead>
+								<tr>
+									{previewColumns.map((c) => <th>{c}</th>)}
+								</tr>
+							</thead>
+							<tbody>
+								{preview.rows.map((row) => (
+									<tr>
+										{previewColumns.map((c) => <td class="max-w-xs truncate">{cell(row[c])}</td>)}
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			)}
+			{previewResource && (!preview || preview.rows.length === 0) && (
+				<p class="text-sm opacity-70 mb-10">{t("dataset.preview.unavailable")}</p>
+			)}
+
+			{dataset.resources.length > 0 && (
+				<div>
+					<h2 class="text-xl font-semibold mb-3">{t("dataset.resources")} ({dataset.resources.length})</h2>
+					<ul class="space-y-2">
+						{dataset.resources.slice(0, MAX_RESOURCES).map((r) => (
+							<li class="card bg-base-100 border border-base-300">
+								<div class="card-body p-4 flex-row items-center justify-between gap-4">
+									<div class="min-w-0">
+										<p class="font-medium truncate">{r.title}</p>
+										<div class="flex flex-wrap gap-x-3 gap-y-1 text-xs opacity-70 mt-1">
+											{r.format && <span class="badge badge-sm badge-outline uppercase">{r.format}</span>}
+											{formatFilesize(r.filesize) && <span>{formatFilesize(r.filesize)}</span>}
+											{formatDate(r.last_modified, lang) && <span>{formatDate(r.last_modified, lang)}</span>}
+										</div>
+									</div>
+									<a href={r.url} target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline shrink-0">
+										{t("dataset.resources.download")}
+									</a>
+								</div>
+							</li>
+						))}
+					</ul>
+				</div>
+			)}
+		</>
+	)}
+</section>

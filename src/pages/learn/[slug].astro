@@ -1,0 +1,14 @@
+---
+import Layout from "@/layouts/Main.astro";
+import ArticleView from "@/components/learn/ArticleView.astro";
+import { getArticle, loc } from "@/lib/learn";
+
+const article = getArticle(Astro.params.slug);
+if (!article) {
+	return new Response(null, { status: 404 });
+}
+---
+
+<Layout title={`${loc(article.title, "en")} — Metapol`} description={loc(article.summary, "en")}>
+	<ArticleView article={article} />
+</Layout>
