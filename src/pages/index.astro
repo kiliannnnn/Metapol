@@ -1,26 +1,113 @@
 ---
 import Layout from "@/layouts/Main.astro";
-import { Icon } from "astro-icon/components";
-import {
-	getLangFromUrl,
-	useTranslationsRoute,
-} from "@/i18n/utils";
-import { getRelativeLocaleUrl } from 'astro:i18n';
+import { getLangFromUrl } from "@/i18n/utils";
+import { getRecentEvents, getTopics, getStats } from "@/lib/db/client";
+import ArticleCard from "@/components/ArticleCard.astro";
+
 const lang = getLangFromUrl(Astro.url);
-const tRoute = useTranslationsRoute(lang);
+
+const stats = getStats();
+const recentEvents = getRecentEvents(6);
+const topics = getTopics(8);
 ---
 
-<Layout title="Home">
-	<section class="flex-1 flex items-center justify-center">
-		<div class="max-w-3xl text-center px-6 py-20">
-			<Icon name="astronomia" class="w-16 h-16 mx-auto mb-4" />
-			<h1 class="text-4xl sm:text-5xl font-extrabold leading-tight mb-4">Welcome to Astronomia</h1>
-			<p class="text-lg text-muted-foreground mb-8">A fast, multi-language Astro starter template with theming, authentication and useful integrations to bootstrap sites and dashboards.</p>
+<Layout title="Métapol - La politique française vulgarisée">
+  <div class="container mx-auto px-4 py-8 max-w-6xl">
+    <header class="text-center mb-12">
+      <h1 class="text-4xl md:text-5xl font-bold text-primary mb-4">Métapol</h1>
+      <p class="text-xl text-base-content/70 max-w-2xl mx-auto">
+        La politique française vulgarisée, expliquée simplement avec des sources officielles.
+      </p>
+    </header>
 
-			<div class="flex flex-wrap justify-center gap-4">
-				<a class="btn btn-primary" href={getRelativeLocaleUrl(lang, tRoute("about"))}>About the author</a>
-				<a class="btn btn-ghost" href={getRelativeLocaleUrl(lang, tRoute("signup"))}>Get started</a>
-			</div>
-		</div>
-	</section>
+    <section class="mb-12">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-semibold">Dernières publications</h2>
+        <a href="/search" class="btn btn-ghost btn-sm">
+          Voir tout
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+      
+      {recentEvents.length > 0 ? (
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {recentEvents.map((event) => (
+            <ArticleCard
+              id={event.id}
+              titre={event.titre}
+              titre_court={event.titre_court}
+              resume_court={event.resume_court}
+              topic_title={event.topic_title}
+              topic_slug={event.topic_slug}
+              date_event={event.date_event}
+              type_texte={event.type_texte}
+            />
+          ))}
+        </div>
+      ) : (
+        <div class="alert alert-info">
+          <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Aucun article disponible pour le moment. Revenez bientôt!</span>
+        </div>
+      )}
+    </section>
+
+    <section class="mb-12">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-semibold">Explorer par sujet</h2>
+        <a href="/topics" class="btn btn-ghost btn-sm">
+          Voir tout
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+      
+      <div class="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+        {topics.map((topic) => (
+          <a href={`/topics/${topic.slug}`} class="card bg-base-200 hover:bg-base-300 transition-colors">
+            <div class="card-body p-4">
+              <h3 class="card-title text-base font-medium">{topic.title}</h3>
+              {topic.description && (
+                <p class="text-sm text-base-content/60 line-clamp-2">{topic.description}</p>
+              )}
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="stats shadow bg-base-200 w-full mb-12">
+      <div class="stat">
+        <div class="stat-title">Sujets couverts</div>
+        <div class="stat-value text-primary">{stats.topics}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">Publications</div>
+        <div class="stat-value text-secondary">{stats.events}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">Cette semaine</div>
+        <div class="stat-value text-accent">{stats.recent}</div>
+      </div>
+    </section>
+
+    <section class="card bg-base-200 p-6">
+      <div class="text-center">
+        <h2 class="text-xl font-semibold mb-2">Comment ça marche?</h2>
+        <p class="text-base-content/70 mb-4">
+          Nous récupérons automatiquement les textes officiels depuis Legifrance,
+          puis nous les analysons et les vulgarisons pour les rendre accessibles à tous.
+        </p>
+        <div class="flex flex-wrap justify-center gap-4">
+          <a href="/search" class="btn btn-primary">Rechercher</a>
+          <a href="/topics" class="btn btn-outline">Parcourir les sujets</a>
+        </div>
+      </div>
+    </section>
+  </div>
 </Layout>

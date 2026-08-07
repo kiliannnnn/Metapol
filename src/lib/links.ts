@@ -12,20 +12,20 @@ export function getNavLinks(lang: string, t: (k: any) => string, tRoute: (r: any
     {
       key: 'home',
       href: getRelativeLocaleUrl(lang, ""),
-      label: t('nav.home'),
+      label: 'Accueil',
       icon: 'home_outline',
     },
     {
-      key: 'about',
-      href: getRelativeLocaleUrl(lang, tRoute('about')),
-      label: t('nav.about'),
-      icon: 'about_outline',
+      key: 'topics',
+      href: getRelativeLocaleUrl(lang, "topics"),
+      label: 'Sujets',
+      icon: 'folder_outline',
     },
     {
-      key: 'contact',
-      href: getRelativeLocaleUrl(lang, tRoute('contact')),
-      label: t('nav.contact'),
-      icon: 'letter_outline',
+      key: 'search',
+      href: getRelativeLocaleUrl(lang, "search"),
+      label: 'Rechercher',
+      icon: 'search_outline',
     },
   ];
 }

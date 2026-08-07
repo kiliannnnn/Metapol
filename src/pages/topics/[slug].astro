@@ -1,0 +1,69 @@
+---
+import Layout from "@/layouts/Main.astro";
+import { getTopicBySlug, getEventsByTopic } from "@/lib/db/client";
+import ArticleCard from "@/components/ArticleCard.astro";
+
+const { slug } = Astro.params;
+
+if (!slug) {
+  return new Response(null, { status: 404 });
+}
+
+const topic = getTopicBySlug(slug);
+
+if (!topic) {
+  return new Response(null, { status: 404 });
+}
+
+const events = getEventsByTopic(slug, 50);
+---
+
+<Layout title={`${topic.title} - Métapol`}>
+  <div class="container mx-auto px-4 py-8 max-w-6xl">
+    <header class="mb-8">
+      <a href="/topics" class="btn btn-ghost btn-sm mb-4">
+        ← Tous les sujets
+      </a>
+      
+      <div class="flex flex-wrap items-center gap-3 mb-4">
+        <h1 class="text-3xl font-bold">{topic.title}</h1>
+        {topic.auto_generated ? (
+          <span class="badge badge-warning">Auto-généré</span>
+        ) : (
+          <span class="badge badge-success">Vérifié</span>
+        )}
+      </div>
+      
+      {topic.description && (
+        <p class="text-lg text-base-content/70">{topic.description}</p>
+      )}
+    </header>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-4">
+        Publications ({events.length})
+      </h2>
+      
+      {events.length > 0 ? (
+        <div class="grid gap-4 md:grid-cols-2">
+          {events.map((event) => (
+            <ArticleCard
+              id={event.id}
+              titre={event.titre}
+              titre_court={event.titre_court}
+              resume_court={event.resume_court}
+              topic_title={event.topic_title}
+              topic_slug={event.topic_slug}
+              date_event={event.date_event}
+              type_texte={event.type_texte}
+            />
+          ))}
+        </div>
+      ) : (
+        <div class="alert alert-info">
+          <span>Aucune publication pour ce sujet pour le moment.</span>
+        </div>
+      )}
+    </section>
+  </div>
+</Layout>

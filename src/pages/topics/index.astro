@@ -1,0 +1,44 @@
+---
+import Layout from "@/layouts/Main.astro";
+import { getTopics } from "@/lib/db/client";
+
+const topics = getTopics(50);
+---
+
+<Layout title="Sujets - Métapol">
+  <div class="container mx-auto px-4 py-8 max-w-6xl">
+    <header class="mb-8">
+      <h1 class="text-3xl font-bold mb-4">Explorer par sujet</h1>
+      <p class="text-base-content/70">
+        Parcourez les différents sujets de la politique française vulgarisée.
+      </p>
+    </header>
+
+    {topics.length > 0 ? (
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {topics.map((topic) => (
+          <a href={`/topics/${topic.slug}`} class="card bg-base-200 hover:bg-base-300 hover:shadow-md transition-all">
+            <div class="card-body">
+              <h2 class="card-title text-lg font-semibold">{topic.title}</h2>
+              {topic.description && (
+                <p class="text-sm text-base-content/70 line-clamp-3">{topic.description}</p>
+              )}
+              <div class="card-actions justify-end mt-4">
+                <span class="badge badge-ghost badge-sm">
+                  {topic.auto_generated ? 'Auto-généré' : 'Vérifié'}
+                </span>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="alert alert-info">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Aucun sujet disponible pour le moment. Revenez bientôt!</span>
+      </div>
+    )}
+  </div>
+</Layout>

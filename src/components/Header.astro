@@ -6,7 +6,6 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 
 import Lang from "@/components/Lang.astro";
 import Nav from "@/components/Nav.astro";
-import Avatar from "@/components/Avatar.astro";
 import Theme from "@/components/Theme";
 
 const lang = getLangFromUrl(Astro.url);
@@ -22,7 +21,7 @@ const lang = getLangFromUrl(Astro.url);
                 <Nav />
             </div>
         </div>
-        <a href={getRelativeLocaleUrl(lang, "")} class="btn btn-ghost text-xl">Astronomia</a>
+        <a href={getRelativeLocaleUrl(lang, "")} class="btn btn-ghost text-xl font-bold text-primary">Métapol</a>
     </div>
     <div class="navbar-center hidden lg:flex">
         <Nav />
@@ -32,6 +31,5 @@ const lang = getLangFromUrl(Astro.url);
             <Lang />
             <Theme client:only="solid-js" />
         </div>
-        <Avatar />
     </div>
 </div>

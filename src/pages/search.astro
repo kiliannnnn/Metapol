@@ -1,0 +1,122 @@
+---
+import Layout from "@/layouts/Main.astro";
+import { getRecentEvents, getTopics } from "@/lib/db/client";
+import ArticleCard from "@/components/ArticleCard.astro";
+
+const events = getRecentEvents(50);
+const topics = getTopics(50);
+---
+
+<Layout title="Actualité politique - Métapol">
+  <div class="container mx-auto px-4 py-8 max-w-6xl">
+    <header class="mb-8">
+      <h1 class="text-3xl font-bold mb-4">Toute l'actualité</h1>
+      
+      <div class="flex flex-wrap gap-2 mb-4">
+        <input 
+          type="text" 
+          id="searchInput"
+          placeholder="Rechercher..." 
+          class="input input-bordered w-full max-w-xs"
+        />
+        <select id="topicFilter" class="select select-bordered">
+          <option value="">Tous les sujets</option>
+          {topics.map((topic) => (
+            <option value={topic.slug}>{topic.title}</option>
+          ))}
+        </select>
+      </div>
+    </header>
+
+    <section id="results">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-sm text-base-content/70" id="countDisplay">{events.length} résultat(s)</span>
+        <select id="sortSelect" class="select select-ghost select-sm">
+          <option value="date_desc">Plus récent d'abord</option>
+          <option value="date_asc">Plus ancien d'abord</option>
+        </select>
+      </div>
+      
+      <div class="grid gap-4 md:grid-cols-2" id="eventsGrid">
+          {events.map((event) => (
+            <div class="event-item" data-topic={event.topic_slug} data-title={event.titre?.toLowerCase()} data-content={(event.resume_court || '').toLowerCase()}>
+              <ArticleCard
+                id={event.id}
+                titre={event.titre}
+                titre_court={event.titre_court}
+                resume_court={event.resume_court}
+                topic_title={event.topic_title}
+                topic_slug={event.topic_slug}
+                date_event={event.date_event}
+                type_texte={event.type_texte}
+              />
+            </div>
+          ))}
+      </div>
+    </section>
+
+    <div id="noResults" class="hidden text-center py-12">
+      <p class="text-lg text-base-content/70">Aucun résultat ne correspond à votre recherche.</p>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const searchInput = document.getElementById('searchInput') as HTMLInputElement;
+  const topicFilter = document.getElementById('topicFilter') as HTMLSelectElement;
+  const sortSelect = document.getElementById('sortSelect') as HTMLSelectElement;
+  const eventsGrid = document.getElementById('eventsGrid');
+  const noResults = document.getElementById('noResults');
+  const countDisplay = document.getElementById('countDisplay');
+
+  function filterEvents() {
+    const searchTerm = searchInput.value.toLowerCase();
+    const topic = topicFilter.value;
+    const sort = sortSelect.value;
+
+    const items = document.querySelectorAll('.event-item');
+    let visibleCount = 0;
+
+    items.forEach((item) => {
+      const title = item.getAttribute('data-title') || '';
+      const itemTopic = item.getAttribute('data-topic') || '';
+      const matchesSearch = !searchTerm || title.includes(searchTerm) || (item.getAttribute('data-content') || '').includes(searchTerm);
+      const matchesTopic = !topic || itemTopic === topic;
+
+      if (matchesSearch && matchesTopic) {
+        (item as HTMLElement).style.display = '';
+        visibleCount++;
+      } else {
+        (item as HTMLElement).style.display = 'none';
+      }
+    });
+
+    if (countDisplay) {
+      countDisplay.textContent = `${visibleCount} résultat(s)`;
+    }
+
+    if (eventsGrid && noResults) {
+      if (visibleCount === 0) {
+        eventsGrid.classList.add('hidden');
+        noResults.classList.remove('hidden');
+      } else {
+        eventsGrid.classList.remove('hidden');
+        noResults.classList.add('hidden');
+      }
+    }
+  }
+
+  searchInput?.addEventListener('input', filterEvents);
+  topicFilter?.addEventListener('change', filterEvents);
+  sortSelect?.addEventListener('change', () => {
+    const sort = sortSelect.value;
+    if (!eventsGrid) return;
+    const items = Array.from(eventsGrid.children);
+    items.sort((a, b) => {
+      const dateA = new Date((a as HTMLElement).querySelector('article')?.getAttribute('data-date') || '0').getTime();
+      const dateB = new Date((b as HTMLElement).querySelector('article')?.getAttribute('data-date') || '0').getTime();
+      return sort === 'date_desc' ? dateB - dateA : dateA - dateB;
+    });
+    items.forEach(item => eventsGrid.appendChild(item));
+  });
+</script>

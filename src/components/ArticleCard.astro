@@ -1,0 +1,50 @@
+---
+interface Props {
+  id: string;
+  titre: string | null;
+  titre_court?: string | null;
+  resume_court: string | null;
+  topic_title: string | null;
+  topic_slug: string | null;
+  date_event: string;
+  type_texte: string | null;
+}
+
+const { id, titre, titre_court, resume_court, topic_title, topic_slug, date_event, type_texte } = Astro.props;
+
+const dateStr = new Date(date_event).toLocaleDateString('fr-FR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+const displayTitle = titre_court || titre || 'Titre non disponible';
+---
+
+<article class="card bg-base-200 shadow-md hover:shadow-lg transition-shadow duration-300">
+  <div class="card-body p-4">
+    <div class="flex flex-wrap items-center gap-2 mb-2">
+      {topic_title && topic_slug && (
+        <a href={`/topics/${topic_slug}`} class="badge badge-primary badge-outline text-xs">
+          {topic_title}
+        </a>
+      )}
+      {type_texte && (
+        <span class="badge badge-ghost badge-sm text-xs">{type_texte}</span>
+      )}
+      <span class="text-xs text-base-content/60 ml-auto">{dateStr}</span>
+    </div>
+    
+    <h2 class="card-title text-lg font-semibold leading-tight">
+      <a href={`/articles/${id}`} class="hover:text-primary transition-colors">
+        {displayTitle}
+      </a>
+    </h2>
+    
+    {resume_court && (
+      <p class="text-sm text-base-content/80 line-clamp-3 mt-2">
+        {resume_court}
+      </p>
+    )}
+  </div>
+</article>

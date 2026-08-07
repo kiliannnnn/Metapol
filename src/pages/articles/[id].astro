@@ -1,0 +1,328 @@
+---
+import Layout from "@/layouts/Main.astro";
+import { getEventById, getEventsByTopic, getEventTimeline, getTimelineFromDump } from "@/lib/db/client";
+
+const { id } = Astro.params;
+
+if (!id) {
+  return new Response(null, { status: 404 });
+}
+
+const event = getEventById(id);
+
+if (!event) {
+  return new Response(null, { status: 404 });
+}
+
+const date = new Date(event.date_event).toLocaleDateString('fr-FR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+const relatedEvents = event.topic_slug 
+  ? getEventsByTopic(event.topic_slug, 5).filter(e => e.id !== event.id)
+  : [];
+
+const documentTypes: Record<string, { label: string; description: string }> = {
+  'loi': {
+    label: 'Loi',
+    description: 'Texte voted par le Parlement, après passage devant l\'Assemblée nationale et le Sénat. C\'est la forme la plus élevée de la norme juridique après la Constitution.'
+  },
+  'ordonnance': {
+    label: 'Ordonnance',
+    description: 'Texte pris par le Gouvernement sur habilitation du Parlement. Validé ou ratifié ensuite par le Parlement.'
+  },
+  'decret': {
+    label: 'Décret',
+    description: 'Texte réglementaire signé par le President de la République ou le Premier Ministre. Peut être simple ou en Conseil des Ministres.'
+  },
+  'arrete': {
+    label: 'Arrêté',
+    description: 'Texte réglementaire pris par un ministre, un préfet ou un maire. Régit des domaines plus spécifiques.'
+  },
+  'decision': {
+    label: 'Décision',
+    description: 'Texte émanant d\'une autorité administrative ou judiciaire pour prendre une décision individuelle.'
+  },
+  'directive': {
+    label: 'Directive',
+    description: 'Texte européen qui fixe des objectifs que les États membres doivent atteindre.'
+  },
+  'reglement': {
+    label: 'Règlement',
+    description: 'Texte européen directement applicable dans les États membres sans transposition nationale.'
+  },
+};
+
+const typeInfo = event.type_texte ? documentTypes[event.type_texte.toLowerCase()] : null;
+const displayTitle = event.titre || 'Titre non disponible';
+
+const nor = event.nor || '';
+const timeline = nor ? getEventTimeline(nor, 5) : [];
+const dumpTimeline = nor ? getTimelineFromDump(nor) : null;
+
+const fullTimeline = [...timeline];
+if (dumpTimeline && !fullTimeline.find(t => t.nor === dumpTimeline.nor)) {
+  fullTimeline.unshift(dumpTimeline);
+}
+
+const glassCard = "rounded-2xl border border-base-300/70 bg-base-100/75 backdrop-blur-xl shadow-lg";
+const glassItem = "rounded-xl border border-base-300/60 bg-base-100/65 backdrop-blur-md";
+---
+
+<Layout title={`${displayTitle} - Métapol`}>
+  <div class="relative isolate min-h-screen bg-linear-to-b from-base-100 via-base-200/45 to-base-100">
+    <div class="fixed inset-0 -z-10 pointer-events-none">
+      <div class="absolute inset-0 bg-linear-to-br from-base-100 via-base-200/50 to-base-100" />
+      <div class="absolute inset-x-0 top-0 h-80 bg-linear-to-br from-primary/25 via-base-200/50 to-transparent blur-3xl" />
+      <div class="absolute right-10 top-14 h-40 w-40 rounded-full bg-primary/15 blur-3xl" />
+      <div class="absolute -left-12 bottom-16 h-48 w-48 rounded-full bg-secondary/15 blur-3xl" />
+      <div class="absolute right-16 bottom-4 h-44 w-44 rounded-full bg-base-300/30 blur-3xl" />
+    </div>
+
+    <div class="container mx-auto px-4 py-10 max-w-6xl">
+      <a href="/" class="inline-flex items-center gap-2 text-sm font-medium text-base-content/70 hover:text-base-content transition mb-6">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-base-300/60 bg-base-200/60">
+          ←
+        </span>
+        Accueil
+      </a>
+
+      <article class="space-y-10">
+        <section class={`relative overflow-hidden ${glassCard} bg-linear-to-br from-base-200/80 via-base-100 to-base-100/90`}>
+          <div class="absolute left-6 top-6 h-24 w-24 rounded-full bg-primary/15 blur-2xl" />
+          <div class="absolute right-6 bottom-6 h-20 w-20 rounded-full bg-secondary/10 blur-2xl" />
+
+          <div class="relative p-6 md:p-10">
+            <div class="flex flex-wrap items-center gap-3 mb-5">
+              {event.topic_title && event.topic_slug && (
+                <a href={`/topics/${event.topic_slug}`} class="badge badge-primary badge-lg shadow-sm">
+                  {event.topic_title}
+                </a>
+              )}
+              <span class="badge badge-ghost badge-lg">{date}</span>
+              {typeInfo && (
+                <span class="badge badge-secondary badge-lg" title={typeInfo.description}>
+                  {typeInfo.label}
+                </span>
+              )}
+              {event.etat && (
+                <span class="badge badge-outline badge-lg">{event.etat}</span>
+              )}
+            </div>
+
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div class="space-y-3">
+                <h1 class="text-3xl md:text-4xl font-bold leading-tight tracking-tight text-base-content">
+                  {displayTitle}
+                </h1>
+                {event.titre !== event.titre_court && event.titre && (
+                  <p class="text-base-content/70 text-sm">
+                    Version courte du titre. <span class="underline decoration-dotted decoration-base-content/40" title={event.titre}>Voir le titre complet</span>
+                  </p>
+                )}
+              </div>
+              {event.nor && (
+                <div class="flex items-center gap-2 rounded-xl border border-base-300/70 bg-base-200/70 px-3 py-2 text-sm font-mono text-base-content/80">
+                  <span class="text-xs uppercase tracking-wide text-base-content/60">NOR</span>
+                  <span class="truncate">{event.nor}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div class="space-y-8">
+            <section class={`${glassCard} p-6`}>
+              <div class="flex items-center gap-2 mb-3 text-base-content/70 text-sm font-medium uppercase tracking-wide">
+                <span class="h-2 w-2 rounded-full bg-primary"></span>
+                Résumé vulgarisé
+              </div>
+              <p class="text-base-content/90 leading-relaxed text-lg">
+                {event.resume_long || event.resume_court || 'Aucune synthèse disponible pour cet article.'}
+              </p>
+            </section>
+
+            {event.impacts && event.impacts.length > 0 && (
+              <section class={`${glassCard} p-6`}>
+                <div class="flex items-center justify-between mb-4">
+                  <h2 class="text-xl font-semibold">Impacts concrets</h2>
+                  <span class="text-xs text-base-content/60">{event.impacts.length} points</span>
+                </div>
+                <ul class="space-y-3">
+                  {event.impacts.map((impact: string) => (
+                    <li class={`flex gap-3 ${glassItem} px-3 py-3 shadow-xs`}>
+                      <div class="mt-1 h-8 w-8 shrink-0 rounded-full bg-primary/20 text-primary flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      </div>
+                      <p class="leading-relaxed text-base-content/90">{impact}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {event.actors && event.actors.length > 0 && (
+              <section class={`${glassCard} p-6`}>
+                <h2 class="text-xl font-semibold mb-4">Acteurs concernés</h2>
+                <div class="flex flex-wrap gap-2">
+                  {event.actors.map((actor: string) => (
+                    <span class="badge badge-outline badge-lg bg-base-200/60">{actor}</span>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {event.context && (
+              <section class={`${glassCard} p-6`}>
+                <h2 class="text-xl font-semibold mb-3">Contexte</h2>
+                <p class="text-base-content/85 leading-relaxed">{event.context}</p>
+              </section>
+            )}
+
+            {event.content_original && (
+              <section class={`${glassCard} p-6`}>
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-xl font-semibold">Texte original</h2>
+                  <span class="text-xs text-base-content/60">Source brute</span>
+                </div>
+                <div class={`${glassItem} p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap max-h-96 overflow-y-auto`}>
+                  {event.content_original}
+                </div>
+              </section>
+            )}
+
+            <footer class={`flex flex-wrap items-center gap-3 ${glassCard} p-4`}>
+              {event.nor && (
+                <button class="btn btn-primary btn-sm" id="copyRef" data-nor={event.nor}>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  Copier la référence NOR
+                </button>
+              )}
+              <p class="text-xs text-base-content/60">Partagez ou gardez cette référence pour suivre l'évolution du texte.</p>
+            </footer>
+          </div>
+
+          <aside class="space-y-4 lg:sticky lg:top-24">
+            <div class={`${glassCard} p-5`}>
+              <div class="flex items-center justify-between mb-3 text-sm text-base-content/60 uppercase tracking-wide">
+                <span>À propos</span>
+                <span class="h-1.5 w-8 rounded-full bg-primary/70" />
+              </div>
+              <ul class="text-sm space-y-3">
+                <li class="flex items-start justify-between gap-3">
+                  <span class="text-base-content/60">Date</span>
+                  <span class="font-medium text-base-content">{date}</span>
+                </li>
+                {event.nor && (
+                  <li class="flex items-start justify-between gap-3">
+                    <span class="text-base-content/60">NOR</span>
+                    <span class="font-mono text-xs bg-base-200/80 px-2 py-1 rounded">{event.nor}</span>
+                  </li>
+                )}
+                {event.etat && (
+                  <li class="flex items-start justify-between gap-3">
+                    <span class="text-base-content/60">État</span>
+                    <span class="font-medium text-base-content">{event.etat}</span>
+                  </li>
+                )}
+              </ul>
+            </div>
+
+            {typeInfo && (
+              <div class={`${glassCard} p-5`}>
+                <div class="flex items-center justify-between mb-3 text-sm text-base-content/60 uppercase tracking-wide">
+                  <span>Type de document</span>
+                  <span class="h-1.5 w-6 rounded-full bg-secondary/70" />
+                </div>
+                <p class="text-sm leading-relaxed text-base-content/80">{typeInfo.description}</p>
+              </div>
+            )}
+
+            <div class={`${glassCard} p-5`}>
+              <div class="flex items-center justify-between mb-3 text-sm text-base-content/60 uppercase tracking-wide">
+                <span>Chronologie</span>
+                <span class="h-1.5 w-6 rounded-full bg-primary/70" />
+              </div>
+              {fullTimeline.length > 0 ? (
+                <div class="space-y-4">
+                  {fullTimeline.slice(0, 6).map((item) => (
+                    <div class="flex gap-3">
+                      <div class="mt-1 h-2 w-2 rounded-full bg-primary" />
+                      <div class="space-y-1">
+                        <div class="text-xs font-mono text-base-content/60">
+                          {new Date(item.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        </div>
+                        <div class={item.is_current ? "font-semibold" : "text-base-content/80"}>
+                          {item.nature}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  {dumpTimeline && !timeline.find(t => t.nor === dumpTimeline.nor) && (
+                    <p class="text-xs text-base-content/60 italic">
+                      Historique issu des données officielles
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p class="text-sm text-base-content/60 italic">Aucune chronologie disponible pour ce texte.</p>
+              )}
+            </div>
+          </aside>
+        </div>
+      </article>
+
+      {relatedEvents.length > 0 && (
+        <div class="mt-14 grid gap-4 grid-cols-4 sm:grid-cols-4">
+          {relatedEvents.slice(0, 4).map((e) => (
+            <a href={`/articles/${e.id}`} class={`group ${glassItem} p-4 transition hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md`}>
+              <div class="flex items-center justify-between text-xs text-base-content/60 mb-2">
+                <span>{new Date(e.date_event).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                <span class="inline-flex items-center gap-1 text-primary opacity-0 transition group-hover:opacity-100">
+                  Lire
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </span>
+              </div>
+              <h3 class="font-semibold text-base-content group-hover:text-primary">
+                {e.titre_court || e.titre || 'Article connexe'}
+              </h3>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const copyBtn = document.getElementById('copyRef');
+  copyBtn?.addEventListener('click', () => {
+    const nor = copyBtn.getAttribute('data-nor');
+    if (nor) {
+      navigator.clipboard.writeText(nor);
+      copyBtn.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+        Référence copiée!
+      `;
+      setTimeout(() => {
+        copyBtn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Copier la référence NOR
+        `;
+      }, 2000);
+    }
+  });
+</script>

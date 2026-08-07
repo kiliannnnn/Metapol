@@ -1,7 +1,7 @@
 {
-  "name": "astronomia",
+  "name": "metapol",
   "type": "module",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -9,7 +9,20 @@
     "astro": "astro",
     "release:minor": "standard-version --release-as minor",
     "release:major": "standard-version --release-as major",
-    "release:patch": "standard-version --release-as patch"
+    "release:patch": "standard-version --release-as patch",
+    "seed": "npx tsx src/scripts/seed-topics.ts",
+    "fetch": "npx tsx src/scripts/fetch.ts",
+    "extract": "npx tsx src/scripts/extract.ts",
+    "categorize": "npx tsx src/scripts/categorize.ts",
+    "ai": "npx tsx src/scripts/ai.ts",
+    "publish": "npx tsx src/scripts/publish.ts",
+    "clean": "npx tsx src/scripts/clean.ts",
+    "migrate": "npx tsx src/scripts/migrate.ts",
+    "parse:dump": "npx tsx src/scripts/parse-dump.ts",
+    "enrich:dump": "npx tsx src/scripts/enrich-from-dump.ts",
+    "enrich:timeline": "npx tsx src/scripts/enrich-from-timeline.ts",
+    "pipeline": "npm run fetch && npm run extract && npm run categorize && npm run ai && npm run publish",
+    "pipeline:daily": "npm run pipeline"
   },
   "dependencies": {
     "@astrojs/node": "^9.5.1",
@@ -22,12 +35,19 @@
     "@tailwindcss/vite": "^4.1.16",
     "astro": "^5.16.5",
     "astro-icon": "^1.1.5",
+    "better-sqlite3": "^12.6.0",
     "nanostores": "^1.0.1",
     "solid-js": "^1.9.4",
     "standard-version": "^9.5.0",
-    "tailwindcss": "^4.1.16"
+    "tailwindcss": "^4.1.16",
+    "uuid": "^13.0.0",
+    "xml2js": "^0.6.2"
   },
   "devDependencies": {
-    "daisyui": "^5.0.28"
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/uuid": "^10.0.0",
+    "@types/xml2js": "^0.4.14",
+    "daisyui": "^5.0.28",
+    "tsx": "^4.21.0"
   }
 }
