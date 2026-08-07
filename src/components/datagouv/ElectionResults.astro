@@ -1,0 +1,187 @@
+---
+import { getLangFromUrl, useTranslations } from "@/i18n/utils";
+import {
+	elections,
+	geoLevels,
+	getElection,
+	getGeoLevel,
+	getElectionResults,
+	type ElectionResultsData,
+} from "@/lib/elections";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang) as (key: string) => string;
+
+const params = Astro.url.searchParams;
+const electionSlug = params.get("election") ?? "";
+const levelSlug = params.get("niveau") ?? "";
+const location = params.get("lieu")?.trim() ?? "";
+
+const election = getElection(electionSlug);
+const level = getGeoLevel(levelSlug) ?? geoLevels[0];
+
+let result: ElectionResultsData | null = null;
+let apiError = false;
+if (election && location) {
+	try {
+		result = await getElectionResults({ election, level: level.slug, location });
+		if (!result) apiError = true;
+	} catch {
+		apiError = true;
+	}
+}
+
+const numberFormat = new Intl.NumberFormat(lang === "fr" ? "fr-FR" : "en-GB");
+const formatCount = (value: number | null) => (value === null ? "—" : numberFormat.format(value));
+const formatPct = (value: number | null) => (value === null ? "" : `${numberFormat.format(value)} %`);
+
+const turnoutStats = ["inscrits", "votants", "abstentions", "blancs", "nuls", "exprimes"] as const;
+---
+
+<section class="container mx-auto px-6 py-12 max-w-5xl">
+	<h1 class="text-3xl sm:text-4xl font-bold mb-3">{t("elections.title")}</h1>
+	<p class="text-lg opacity-80 mb-8 max-w-3xl">{t("elections.intro")}</p>
+
+	<form method="get" action={Astro.url.pathname} class="card bg-base-200 border border-base-300 mb-10">
+		<div class="card-body p-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			<label class="form-control">
+				<span class="label-text mb-1">{t("elections.form.election")}</span>
+				<select name="election" class="select select-bordered w-full">
+					{elections.map((e) => (
+						<option value={e.slug} selected={e.slug === electionSlug}>
+							{t(`elections.name.${e.slug}`)}
+						</option>
+					))}
+				</select>
+			</label>
+			<label class="form-control">
+				<span class="label-text mb-1">{t("elections.form.level")}</span>
+				<select name="niveau" class="select select-bordered w-full">
+					{geoLevels.map((l) => (
+						<option value={l.slug} selected={l.slug === level.slug}>
+							{t(`elections.level.${l.slug}`)}
+						</option>
+					))}
+				</select>
+			</label>
+			<label class="form-control">
+				<span class="label-text mb-1">{t("elections.form.location")}</span>
+				<input
+					type="text"
+					name="lieu"
+					value={location}
+					placeholder={t("elections.form.location.placeholder")}
+					class="input input-bordered w-full"
+					required
+				/>
+			</label>
+			<div class="form-control justify-end">
+				<button type="submit" class="btn btn-primary w-full">{t("elections.form.submit")}</button>
+			</div>
+		</div>
+	</form>
+
+	{apiError && (
+		<div role="alert" class="alert alert-error">
+			<span>{t("elections.results.error")}</span>
+		</div>
+	)}
+
+	{result && (
+		<>
+			{result.usedLevel !== result.requestedLevel && (
+				<div role="alert" class="alert alert-info mb-6">
+					<span>
+						{t("elections.notice.fallback")}
+						{" "}<strong>{t(`elections.level.${result.usedLevel}`).toLocaleLowerCase(lang)}</strong>.
+					</span>
+				</div>
+			)}
+
+			<div class="flex items-baseline justify-between gap-4 mb-4">
+				<h2 class="text-xl font-semibold">{t(`elections.name.${result.electionSlug}`)}</h2>
+				{typeof result.total === "number" && (
+					<span class="text-sm opacity-70 whitespace-nowrap">{result.total} {t("elections.results.count")}</span>
+				)}
+			</div>
+
+			{result.locations.length === 0 ? (
+				<div role="alert" class="alert">
+					<span>{t("elections.results.none")}</span>
+				</div>
+			) : (
+				<div class="space-y-8">
+					{typeof result.total === "number" && result.total > result.locations.length && (
+						<p class="text-sm opacity-70">{t("elections.results.showing")}</p>
+					)}
+
+					{result.locations.map((place) => (
+						<article class="card bg-base-100 border border-base-300">
+							<div class="card-body p-6">
+								<header class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
+									<h3 class="card-title text-lg">{place.label}</h3>
+									{place.department && place.department !== place.label && (
+										<span class="badge badge-ghost">{place.department}</span>
+									)}
+									<span class="badge badge-outline">{t(`elections.level.${result.usedLevel}`)}</span>
+								</header>
+
+								<h4 class="sr-only">{t("elections.turnout.title")}</h4>
+								<dl class="grid grid-cols-3 sm:grid-cols-6 gap-x-4 gap-y-2 mb-6 text-sm">
+									{turnoutStats.map((stat) => (
+										<div>
+											<dt class="opacity-60">{t(`elections.turnout.${stat}`)}</dt>
+											<dd class="font-semibold tabular-nums">
+												{formatCount(place.turnout[stat])}
+												{stat === "votants" && place.turnout.pctVotants !== null && (
+													<span class="opacity-60 font-normal"> ({formatPct(place.turnout.pctVotants)})</span>
+												)}
+												{stat === "abstentions" && place.turnout.pctAbstentions !== null && (
+													<span class="opacity-60 font-normal"> ({formatPct(place.turnout.pctAbstentions)})</span>
+												)}
+											</dd>
+										</div>
+									))}
+								</dl>
+
+								<h4 class="sr-only">{t("elections.candidates.title")}</h4>
+								<ol class="space-y-3">
+									{place.candidates.map((candidate) => (
+										<li>
+											<div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm mb-1">
+												<span class="font-medium">{candidate.name}</span>
+												{candidate.nuance && <span class="badge badge-sm badge-ghost">{candidate.nuance}</span>}
+												{candidate.elected && (
+													<span class="badge badge-sm badge-success">{t("elections.candidates.elected")}</span>
+												)}
+												{candidate.seats !== null && candidate.seats > 0 && (
+													<span class="badge badge-sm badge-info">{formatCount(candidate.seats)} {t("elections.candidates.seats")}</span>
+												)}
+												<span class="ml-auto tabular-nums whitespace-nowrap">
+													{formatCount(candidate.votes)} {t("elections.candidates.votes")}
+													{candidate.pctExpressed !== null && (
+														<strong> — {formatPct(candidate.pctExpressed)}</strong>
+													)}
+												</span>
+											</div>
+											<progress
+												class="progress progress-primary w-full h-1.5"
+												value={candidate.pctExpressed ?? 0}
+												max="100"
+											/>
+										</li>
+									))}
+								</ol>
+							</div>
+						</article>
+					))}
+				</div>
+			)}
+
+			<p class="text-xs opacity-60 mt-6">
+				{t("elections.results.source")} « {result.resourceTitle} » —
+				<a class="link" href={result.datasetPage} target="_blank" rel="noopener noreferrer">data.gouv.fr</a>
+			</p>
+		</>
+	)}
+</section>

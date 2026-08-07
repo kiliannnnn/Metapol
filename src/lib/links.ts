@@ -34,6 +34,12 @@ export function getNavLinks(lang: string, t: (k: any) => string, tRoute: (r: any
       icon: 'person_outline',
     },
     {
+      key: 'elections',
+      href: getRelativeLocaleUrl(lang, tRoute('elections')),
+      label: t('nav.elections'),
+      icon: 'ballot_outline',
+    },
+    {
       key: 'assistant',
       href: getRelativeLocaleUrl(lang, tRoute('assistant')),
       label: t('nav.assistant'),
