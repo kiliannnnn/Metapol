@@ -1,0 +1,52 @@
+---
+import Layout from "@/layouts/Main.astro";
+import Quiz from "@/components/learn/Quiz";
+import { getLangFromUrl, useTranslations, useTranslationsRoute } from "@/i18n/utils";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { quizQuestions } from "@/lib/learn/quiz";
+import { getArticle, loc } from "@/lib/learn";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang) as (key: string) => string;
+const tRoute = useTranslationsRoute(lang);
+
+const learnPath = getRelativeLocaleUrl(lang, tRoute("learn")).replace(/\/$/, "");
+
+const items = quizQuestions.map((q) => {
+	const guide = getArticle(q.guide);
+	return {
+		question: loc(q.question, lang),
+		options: q.options.map((o) => loc(o, lang)),
+		correct: q.correct,
+		explanation: loc(q.explanation, lang),
+		guideHref: guide ? `${learnPath}/${guide.slug}` : undefined,
+		guideLabel: guide ? loc(guide.title, lang) : undefined,
+	};
+});
+
+const labels = {
+	question: t("quiz.question"),
+	next: t("quiz.next"),
+	seeResults: t("quiz.seeResults"),
+	resultsTitle: t("quiz.results.title"),
+	retry: t("quiz.results.retry"),
+	correct: t("quiz.correct"),
+	incorrect: t("quiz.incorrect"),
+	readGuide: t("quiz.readGuide"),
+	scoreGreat: t("quiz.results.great"),
+	scoreGood: t("quiz.results.good"),
+	scoreLearn: t("quiz.results.learn"),
+};
+---
+
+<Layout title="Political knowledge quiz — Metapol">
+	<section class="container mx-auto px-6 py-12 max-w-3xl">
+		<a href={learnPath} class="link link-hover text-sm opacity-80">← {t("learn.backToLearn")}</a>
+		<h1 class="text-3xl sm:text-4xl font-bold mt-4 mb-3">
+			<span aria-hidden="true">🎯</span>
+			{t("quiz.title")}
+		</h1>
+		<p class="text-lg opacity-80 mb-8">{t("quiz.intro")}</p>
+		<Quiz client:load items={items} labels={labels} />
+	</section>
+</Layout>

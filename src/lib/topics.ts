@@ -12,15 +12,17 @@ export type Topic = {
   query: string;
   /** Decorative emoji shown on the topic card. */
   emoji: string;
+  /** Optional in-site page that explains this topic. */
+  related?: { type: 'learn'; slug: string } | { type: 'officials' };
 };
 
 export const topics: Topic[] = [
-  { slug: 'elections', query: 'résultats élections', emoji: '🗳️' },
-  { slug: 'elus', query: 'répertoire national des élus', emoji: '👥' },
-  { slug: 'parlement', query: 'assemblée nationale sénat', emoji: '🏛️' },
-  { slug: 'budget', query: "budget de l'état loi de finances", emoji: '💶' },
+  { slug: 'elections', query: 'résultats élections', emoji: '🗳️', related: { type: 'learn', slug: 'elections' } },
+  { slug: 'elus', query: 'répertoire national des élus', emoji: '👥', related: { type: 'officials' } },
+  { slug: 'parlement', query: 'assemblée nationale sénat', emoji: '🏛️', related: { type: 'learn', slug: 'institutions' } },
+  { slug: 'budget', query: "budget de l'état loi de finances", emoji: '💶', related: { type: 'learn', slug: 'budget' } },
   { slug: 'collectivites', query: 'comptes des collectivités territoriales', emoji: '🏘️' },
-  { slug: 'vie-politique', query: 'financement partis politiques comptes de campagne', emoji: '📊' },
+  { slug: 'vie-politique', query: 'financement partis politiques comptes de campagne', emoji: '📊', related: { type: 'learn', slug: 'vie-politique' } },
 ];
 
 export default topics;

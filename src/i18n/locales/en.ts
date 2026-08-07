@@ -39,6 +39,7 @@ export const en = {
   'explore.search.placeholder': 'Search datasets (e.g. "élections législatives")',
   'explore.search.button': 'Search',
   'explore.topics.title': 'Topics',
+  'explore.topics.guide': 'Read the guide',
   'explore.results.title': 'Results for',
   'explore.results.none': 'No datasets found for this search.',
   'explore.results.error': 'Could not reach the data.gouv.fr API. Please try again in a moment.',
@@ -71,6 +72,22 @@ export const en = {
   'learn.backToLearn': 'All guides',
   'learn.datasets.explore': 'Explore this data',
   'learn.otherGuides': 'Keep learning',
+
+  // quiz
+  'quiz.title': 'Political knowledge quiz',
+  'quiz.desc': '15 quick questions to test what you know — every answer comes with an explanation and a guide to read.',
+  'quiz.intro': 'Answer each question, read the explanation, and see how much of French politics you already master. No account, no tracking — just you and the Republic.',
+  'quiz.question': 'Question',
+  'quiz.next': 'Next question',
+  'quiz.seeResults': 'See my results',
+  'quiz.results.title': 'Your score',
+  'quiz.results.retry': 'Try again',
+  'quiz.results.great': 'Excellent! You clearly know your way around the Republic. Dive into the data explorer to go further.',
+  'quiz.results.good': 'Good score! A few guides will fill the gaps — the explanations above tell you which ones.',
+  'quiz.results.learn': 'Everyone starts somewhere. The guides below explain everything in plain language — come back and beat your score.',
+  'quiz.correct': 'Correct!',
+  'quiz.incorrect': 'Not quite.',
+  'quiz.readGuide': 'Read the related guide',
 
   // officials (élus) search
   'elus.title': 'Find your elected officials',

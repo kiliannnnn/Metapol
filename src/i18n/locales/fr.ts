@@ -39,6 +39,7 @@ export const fr = {
   'explore.search.placeholder': 'Rechercher des jeux de données (ex. « élections législatives »)',
   'explore.search.button': 'Rechercher',
   'explore.topics.title': 'Thématiques',
+  'explore.topics.guide': 'Lire le guide',
   'explore.results.title': 'Résultats pour',
   'explore.results.none': 'Aucun jeu de données trouvé pour cette recherche.',
   'explore.results.error': 'Impossible de joindre l\'API de data.gouv.fr. Veuillez réessayer dans un instant.',
@@ -71,6 +72,22 @@ export const fr = {
   'learn.backToLearn': 'Tous les guides',
   'learn.datasets.explore': 'Explorer ces données',
   'learn.otherGuides': 'Continuer à apprendre',
+
+  // quiz
+  'quiz.title': 'Quiz de culture politique',
+  'quiz.desc': '15 questions rapides pour tester vos connaissances — chaque réponse est expliquée, avec un guide à lire.',
+  'quiz.intro': 'Répondez à chaque question, lisez l\'explication et mesurez ce que vous maîtrisez déjà de la politique française. Pas de compte, pas de suivi — juste vous et la République.',
+  'quiz.question': 'Question',
+  'quiz.next': 'Question suivante',
+  'quiz.seeResults': 'Voir mes résultats',
+  'quiz.results.title': 'Votre score',
+  'quiz.results.retry': 'Réessayer',
+  'quiz.results.great': 'Excellent ! La République n\'a plus de secrets pour vous. Plongez dans l\'explorateur de données pour aller plus loin.',
+  'quiz.results.good': 'Bon score ! Quelques guides combleront les lacunes — les explications ci-dessus vous disent lesquels.',
+  'quiz.results.learn': 'Tout le monde commence quelque part. Les guides expliquent tout en langage clair — revenez battre votre score.',
+  'quiz.correct': 'Correct !',
+  'quiz.incorrect': 'Pas tout à fait.',
+  'quiz.readGuide': 'Lire le guide associé',
 
   // officials (élus) search
   'elus.title': 'Trouver ses élus',

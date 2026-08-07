@@ -55,20 +55,34 @@ const datasetUrl = (d: DatasetSummary) => `${basePath}/${d.slug ?? d.id}`;
 		<>
 			<h2 class="text-xl font-semibold mb-4">{t("explore.topics.title")}</h2>
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-				{topics.map((topic) => (
-					<a
-						href={`${basePath}?q=${encodeURIComponent(topic.query)}`}
-						class="card bg-base-100 border border-base-300 hover:border-primary transition-colors"
-					>
-						<div class="card-body p-5">
-							<h3 class="card-title text-base">
-								<span aria-hidden="true">{topic.emoji}</span>
-								{t(`topic.${topic.slug}.title`)}
-							</h3>
-							<p class="text-sm opacity-80">{t(`topic.${topic.slug}.desc`)}</p>
+				{topics.map((topic) => {
+					const relatedHref =
+						topic.related?.type === "learn"
+							? `${getRelativeLocaleUrl(lang, tRoute("learn")).replace(/\/$/, "")}/${topic.related.slug}`
+							: topic.related?.type === "officials"
+								? getRelativeLocaleUrl(lang, tRoute("officials"))
+								: null;
+					const relatedLabel =
+						topic.related?.type === "officials" ? t("elus.title") : t("explore.topics.guide");
+					return (
+						<div class="card bg-base-100 border border-base-300 hover:border-primary transition-colors">
+							<div class="card-body p-5">
+								<a href={`${basePath}?q=${encodeURIComponent(topic.query)}`} class="flex-1">
+									<h3 class="card-title text-base">
+										<span aria-hidden="true">{topic.emoji}</span>
+										{t(`topic.${topic.slug}.title`)}
+									</h3>
+									<p class="text-sm opacity-80 mt-2">{t(`topic.${topic.slug}.desc`)}</p>
+								</a>
+								{relatedHref && (
+									<a href={relatedHref} class="link link-primary text-sm mt-1">
+										{relatedLabel} →
+									</a>
+								)}
+							</div>
 						</div>
-					</a>
-				))}
+					);
+				})}
 			</div>
 		</>
 	)}
