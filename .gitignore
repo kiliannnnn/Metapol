@@ -25,3 +25,4 @@ pnpm-debug.log*
 
 # local data pipeline artifacts (repo root only — src/data/ is committed)
 /data/
+.claude/
